@@ -12,13 +12,13 @@ describe('i18n', () => {
     vi.resetModules()
   })
 
-  it('detects Chinese browsers', async () => {
+  it('defaults to English even on a Chinese browser', async () => {
     vi.spyOn(navigator, 'language', 'get').mockReturnValue('zh-CN')
     const { getLang } = await freshI18n()
-    expect(getLang()).toBe('zh')
+    expect(getLang()).toBe('en')
   })
 
-  it('falls back to English for other browsers', async () => {
+  it('defaults to English on any other browser too', async () => {
     vi.spyOn(navigator, 'language', 'get').mockReturnValue('de-DE')
     const { getLang } = await freshI18n()
     expect(getLang()).toBe('en')
@@ -38,6 +38,14 @@ describe('i18n', () => {
     expect(localStorage.getItem('im-busy-lang')).toBe('zh')
     expect(events).toEqual(['zh'])
     expect(mod.t('app.title')).toBe('忙着呢')
+  })
+
+  it('lets ?lang= override everything for one visit', async () => {
+    localStorage.setItem('im-busy-lang', 'zh')
+    window.history.replaceState({}, '', '/?lang=en')
+    vi.spyOn(navigator, 'language', 'get').mockReturnValue('zh-CN')
+    const { getLang } = await freshI18n()
+    expect(getLang()).toBe('en')
   })
 
   it('picks from { en, zh } pairs with an English fallback', async () => {

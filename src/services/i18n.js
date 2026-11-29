@@ -1,6 +1,10 @@
 /**
  * Tiny i18n layer: two flat dictionaries, one persisted language, one event.
  *
+ * The product ships English-first (the audience is US/UK), so a first visit is
+ * English regardless of browser language. The header toggle and `?lang=zh`
+ * switch to Chinese, and the choice is remembered.
+ *
  * Components never import the dictionaries directly — they call `t(key)`, so a
  * language switch only has to re-render, never re-wire.
  */
@@ -12,11 +16,18 @@ const DICTIONARIES = { en, zh }
 const LANG_KEY = 'im-busy-lang'
 const SUPPORTED = Object.keys(DICTIONARIES)
 
+function fromQuery() {
+  if (typeof location === 'undefined') return null
+  const value = new URLSearchParams(location.search).get('lang')
+  return SUPPORTED.includes(value) ? value : null
+}
+
 function detectLang() {
+  const query = fromQuery()
+  if (query) return query
   const saved = getItem(LANG_KEY)
   if (saved && DICTIONARIES[saved]) return saved
-  const browser = (typeof navigator !== 'undefined' && navigator.language) || ''
-  return browser.toLowerCase().startsWith('zh') ? 'zh' : 'en'
+  return 'en'
 }
 
 let current = detectLang()

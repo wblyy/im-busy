@@ -23,11 +23,13 @@ Live: <https://wblyy.github.io/im-busy/>
 - **Send = save.** On a phone this opens the share sheet (the photo can go
   straight into the chat you are in); desktop downloads it; in a cross-origin
   iframe it shows a long-press overlay instead of pretending a save happened.
-- **Bilingual** zh/en, auto-detected, persisted, switchable at runtime.
+- **English-first, bilingual** zh/en: a first visit is English (the audience is
+  US/UK); the header toggle and `?lang=zh` switch to Chinese and it sticks.
 - **Offline**: service worker caches the shell and scene photos on first use.
-- **Two themes** mapped to WhatsApp's palette — #0B141A / #202C33 / #005C4B dark,
-  #EFEAE2 / white / #D9FDD3 light, #00A884 primary, #53BDEB read ticks — reported
-  per device; `?theme=light` overrides for one visit.
+- **Two themes** mapped to WhatsApp's palette, light by default (beige wallpaper,
+  white incoming, #D9FDD3 replies), dark on request (#0B141A / #202C33 / #005C4B);
+  #00A884 primary, #53BDEB read ticks. Remembered per device, `?theme=dark`
+  overrides for one visit.
 
 ## Stack
 

@@ -1,10 +1,10 @@
 /**
  * Light / dark theme.
  *
- * The product was born on pure black, which reads as a demo rather than an
- * object. The dark theme is now warm near-black, and a warm paper light theme
- * is offered for people who want a lighter surface. Preference is persisted;
- * `?theme=light|dark` overrides it for a single visit (handy for sharing links).
+ * Default is the light WhatsApp look — beige wallpaper, white incoming bubbles,
+ * pale green replies. Dark is the WhatsApp dark variant and can be switched from
+ * the header. Preference is persisted; `?theme=light|dark` overrides it for one
+ * visit (handy for sharing links or screenshots).
  */
 import { getItem, setItem } from './storage.js'
 
@@ -22,7 +22,7 @@ export function getTheme() {
   if (query) return query
   const saved = getItem(THEME_KEY)
   if (SUPPORTED.includes(saved)) return saved
-  return 'dark'
+  return 'light'
 }
 
 export function applyTheme(theme) {
@@ -38,7 +38,7 @@ export function setTheme(theme) {
 }
 
 export function toggleTheme() {
-  setTheme(getTheme() === 'dark' ? 'light' : 'dark')
+  setTheme(getTheme() === 'light' ? 'dark' : 'light')
 }
 
 export function initTheme() {

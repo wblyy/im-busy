@@ -17,11 +17,11 @@ afterEach(() => {
 })
 
 describe('theme', () => {
-  it('defaults to the warm dark theme', async () => {
+  it('defaults to the light WhatsApp theme', async () => {
     const { getTheme, initTheme } = await freshTheme()
-    expect(getTheme()).toBe('dark')
+    expect(getTheme()).toBe('light')
     initTheme()
-    expect(document.documentElement.dataset.theme).toBe('dark')
+    expect(document.documentElement.dataset.theme).toBe('light')
   })
 
   it('applies and persists a switch', async () => {
@@ -39,21 +39,21 @@ describe('theme', () => {
   it('toggles between the two themes', async () => {
     const { toggleTheme, getTheme } = await freshTheme()
     toggleTheme()
-    expect(getTheme()).toBe('light')
-    toggleTheme()
     expect(getTheme()).toBe('dark')
+    toggleTheme()
+    expect(getTheme()).toBe('light')
   })
 
   it('ignores unknown theme names', async () => {
     const { setTheme, getTheme } = await freshTheme()
     setTheme('hacker')
-    expect(getTheme()).toBe('dark')
+    expect(getTheme()).toBe('light')
   })
 
   it('lets ?theme= override the stored preference for one visit', async () => {
-    localStorage.setItem('im-busy-theme', 'dark')
-    window.history.replaceState({}, '', '/?theme=light')
+    localStorage.setItem('im-busy-theme', 'light')
+    window.history.replaceState({}, '', '/?theme=dark')
     const { getTheme } = await freshTheme()
-    expect(getTheme()).toBe('light')
+    expect(getTheme()).toBe('dark')
   })
 })
