@@ -1,0 +1,24 @@
+{
+  "name": "im-busy",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "I'm BUSY (忙着呢) — generate a convincing 'I'm busy' photo with matching EXIF",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "build": "vite build",
+    "preview": "vite preview --host 0.0.0.0 --port 8080",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "format": "prettier --write \"src/**/*.{js,css}\" \"tests/**/*.js\""
+  },
+  "dependencies": {
+    "piexifjs": "^1.0.6"
+  },
+  "devDependencies": {
+    "jsdom": "^25.0.1",
+    "prettier": "^3.3.3",
+    "vite": "^5.4.10",
+    "vitest": "^2.1.4"
+  }
+}

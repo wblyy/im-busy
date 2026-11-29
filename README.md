@@ -1,0 +1,113 @@
+# I'm BUSY (忙着呢)
+
+Generate a convincing "I'm busy right now" photo, with EXIF metadata that matches
+the scene: 24 scenes × four time slots, an editable phone model and location, and
+a save path that writes real EXIF into the JPEG.
+
+Live: <https://wblyy.github.io/im-busy/>
+
+## What it does
+
+- **24 busy scenes** in 8 categories, grouped in a scrollable grid.
+- **Time-aware**: the current hour decides the default scene, which photo slot
+  is shown first, the quick-pick bar, and the UI atmosphere colour.
+- **Swipe** the photo horizontally to move between morning / afternoon / evening /
+  night shots of the same scene.
+- **Make your own**: take or upload a photo, then hand it to an image generator
+  (see *Image generation* below).
+- **EXIF editor**: tap the badge on the photo to change phone brand/model,
+  coordinates, or search an address; the saved JPEG gets the edited values.
+- **Save** via Web Share (mobile, lands in Photos), download link, or a
+  long-press overlay inside iframes where downloads are blocked.
+- **Bilingual** zh/en, auto-detected, persisted, switchable at runtime.
+- **Offline**: service worker caches the shell and scene photos on first use.
+
+## Stack
+
+Vanilla ES modules + Vite 5, Vitest for unit tests, `piexifjs` as the only
+runtime dependency. No framework by design: the whole app is one screen.
+
+## Layout
+
+```
+src/
+  main.js                 entry: mount app, register service worker
+  app.js                  shell markup + wiring + camera stage orchestration
+  components/
+    photo-viewer.js       photo, swipe slots, dots, EXIF badge + editor sheet
+    scene-selector.js     category grid, emits scenechange
+    quick-pick-bar.js     five time-aware pills + More
+    save-button.js        FAB, states, toast; delegates to services/exif
+    camera-capture.js     upload / camera / generate / retry
+  services/
+    exif.js               EXIF build + save (share → download → manual)
+    photo.js              scene photo URLs, probing, preloading
+    i18n.js               t(), language persistence, langchange event
+    time.js               morning/afternoon/evening/night slots
+    smart-defaults.js     default scene + quick picks per hour
+    storage.js            localStorage that never throws
+    manual-save.js        long-press save overlay for iframes
+  data/
+    scenes.js             all 24 scenes — the single source of truth
+    categories.js         8 categories (emoji + bilingual label)
+    devices.js            9 brands / 96 phone models for the EXIF editor
+  styles/main.css         everything, including the time-of-day themes
+  utils/html.js           esc() — required for every interpolated string
+public/
+  scenes/{id}/{slot}.{webp,jpg}   scene photos (26 MB total)
+  icons/, manifest.json, sw.js
+tests/                    Vitest: time, i18n, scenes, exif, photo, storage
+```
+
+### Adding a scene
+
+1. Append an entry to `SCENES` in `src/data/scenes.js` (`id`, `category`, `emoji`,
+   `names`, `cameraHint`, `gps`).
+2. Drop four photos into `public/scenes/{id}/`: `morning`, `afternoon`, `evening`,
+   `night` (`.webp` preferred, `.jpg` accepted).
+3. `npm test` — `tests/scenes.test.js` verifies every scene has all four slots.
+
+## Image generation
+
+`camera-capture.js` POSTs to `VITE_GENERATE_ENDPOINT` (default `/api/generate`):
+
+```json
+{ "image": "data:image/jpeg;base64,…", "sceneName": "In a Meeting", "category": "work" }
+→ { "image": "data:image/jpeg;base64,…" }
+```
+
+A static host has no such endpoint. Until one is wired up, the flow fails with a
+retryable error — see `docs/AUDIT.md`, finding #1.
+
+## Develop
+
+```bash
+npm install
+npm run dev        # http://localhost:5173/im-busy/  (base path matters)
+npm run build      # → dist/, ready for GitHub Pages
+npm test           # 28 unit tests
+npm run preview    # http://localhost:8080/im-busy/
+```
+
+The app is always served under `/im-busy/`; `vite.config.js` sets `base` from
+`VITE_BASE` if you need a different sub-path.
+
+## Branches and deploy
+
+| Branch | Contents |
+| --- | --- |
+| `dev` | Source of truth: `src/`, `public/`, tests, this README. |
+| `main` | Build output only — what GitHub Pages serves at `/im-busy/`. |
+
+Deploy = `scripts/publish.sh` on `dev`: builds, copies `dist/**` over `main` in a
+throwaway worktree, commits and pushes. `main` is never edited by hand.
+
+## Notes for the next person
+
+- Every interpolated string goes through `esc()`. Copy containing quotes broke
+  attribute values before this existed.
+- The saved JPEG's EXIF must match the on-screen badge. `saveWithExif()` takes
+  `{ device }` and the caller passes the viewer's edited location; do not
+  reintroduce a second source of truth for the GPS point.
+- `PROBE_CACHE` in `photo-viewer.js` is per-session only. A build-time photo
+  manifest would remove the four HEAD requests per scene (see `docs/AUDIT.md`).
