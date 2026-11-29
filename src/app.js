@@ -24,7 +24,8 @@ import { esc } from './utils/html.js'
 const HINT_KEY = 'im-busy-hint-shown'
 const TIME_TICK_MS = 60_000
 const HINT_VISIBLE_MS = 2_600
-const AFTER_SEND_DELAY_MS = 900
+const AFTER_SEND_DELAY_MS = 700
+const TYPING_MS = 850
 
 export class App {
   constructor() {
@@ -246,14 +247,32 @@ export class App {
     document.getElementById('editBtn').addEventListener('click', () => this._resetCompose())
     this._toast(t('chat.sent'), 'success')
 
+    // The partner answers what was actually sent: typing first, then a line that
+    // matches the scene.
     setTimeout(() => {
-      const after = document.createElement('div')
-      after.className = 'msg incoming after'
-      after.id = 'afterMsg'
-      after.textContent = t('chat.after')
-      document.getElementById('thread').appendChild(after)
-      after.scrollIntoView({ behavior: 'smooth', block: 'end' })
+      const typing = document.createElement('div')
+      typing.className = 'msg incoming typing'
+      typing.id = 'typingMsg'
+      typing.innerHTML = '<span></span><span></span><span></span>'
+      document.getElementById('thread').appendChild(typing)
+      typing.scrollIntoView({ behavior: 'smooth', block: 'end' })
+
+      setTimeout(() => {
+        const after = document.createElement('div')
+        after.className = 'msg incoming after'
+        after.id = 'afterMsg'
+        after.textContent = this._sceneReply()
+        typing.replaceWith(after)
+        after.scrollIntoView({ behavior: 'smooth', block: 'end' })
+      }, TYPING_MS)
     }, AFTER_SEND_DELAY_MS)
+  }
+
+  /** The partner's line for the scene that was just sent. */
+  _sceneReply() {
+    const key = `chat.reply.${this.currentScene?.id}`
+    const line = t(key)
+    return line === key ? t('chat.after') : line
   }
 
   _resetCompose() {
@@ -262,6 +281,7 @@ export class App {
     document.getElementById('composer').classList.remove('sent')
     const line = document.getElementById('sentLine')
     if (line) line.innerHTML = ''
+    document.getElementById('typingMsg')?.remove()
     document.getElementById('afterMsg')?.remove()
   }
 

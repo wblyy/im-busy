@@ -330,6 +330,42 @@ select:focus-visible {
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
 }
 
+.msg.incoming.typing {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 12px 13px;
+}
+
+.msg.incoming.typing span {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--ink-3);
+  animation: typing 1s var(--ease) infinite;
+}
+
+.msg.incoming.typing span:nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+.msg.incoming.typing span:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+@keyframes typing {
+  0%,
+  60%,
+  100% {
+    opacity: 0.35;
+    transform: translateY(0);
+  }
+  30% {
+    opacity: 1;
+    transform: translateY(-2px);
+  }
+}
+
 .msg.incoming.after {
   animation: msg-in 0.32s var(--ease) both;
 }

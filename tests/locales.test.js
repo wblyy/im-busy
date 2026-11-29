@@ -21,3 +21,17 @@ describe('locales', () => {
     }
   })
 })
+
+describe('partner replies', () => {
+  it('has a line for every scene in both languages', async () => {
+    const { SCENES } = await import('../src/data/scenes.js')
+    for (const scene of SCENES) {
+      const key = `chat.reply.${scene.id}`
+      expect(en[key], `en ${key}`).toBeTruthy()
+      expect(zh[key], `zh ${key}`).toBeTruthy()
+      // the line should react to the scene, not repeat the generic fallback
+      expect(en[key]).not.toBe(en['chat.after'])
+      expect(zh[key]).not.toBe(zh['chat.after'])
+    }
+  })
+})
