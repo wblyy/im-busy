@@ -68,3 +68,13 @@
 - 主题写在 `<html data-theme="dark|light">`，由 `src/services/theme.js` 管理；
   `?theme=light` 可临时覆盖，便于分享和截图。
 - 任何新组件必须同时验证深色与浅色两套 token，以及四个时段底色。
+
+## 发布记录
+
+- 2026-11-30 · 源码 `dev@178a680` → 产物 `main@b3ca9d1`，已上线
+  <https://wblyy.github.io/im-busy/>
+- 默认主题：暖黑（`dark`）。浅色可点 header 太阳/月亮切换，或加 `?theme=light`。
+  改默认值只需改 `src/services/theme.js` 里 `getTheme()` 的兜底返回值。
+- 上线后实测：照片卡片圆角 28px、徽章单行、地址 placeholder 完整引号、
+  EXIF 编辑后的机型与坐标写入下载文件（piexif 读回：Samsung / Galaxy S25 Ultra，
+  22.5431N 114.0579E）。
