@@ -47,6 +47,7 @@ export default {
   'camera.generating': "Generating...",
   'camera.error': "Failed, tap to retry",
   'camera.close': 'Close',
+  'camera.noService': 'Image service not connected',
   'camera.denied': "Camera access needed",
 
   // upload

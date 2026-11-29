@@ -74,15 +74,35 @@ docs/UI.md                the visual system and why it changed
 
 ## Image generation
 
-`camera-capture.js` POSTs to `VITE_GENERATE_ENDPOINT` (default `/api/generate`):
+The app POSTs to `VITE_GENERATE_ENDPOINT` (default `/api/generate`) with the
+uploaded image, scene id and hint:
 
 ```json
-{ "image": "data:image/jpeg;base64,…", "sceneName": "In a Meeting", "category": "work" }
-→ { "image": "data:image/jpeg;base64,…" }
+{ "image": "data:image/jpeg;base64,…", "sceneId": "meeting",
+  "sceneName": "In a Meeting", "sceneCategory": "work", "hint": "拍一下会议室" }
+→ { "image": "data:image/jpeg;base64,…", "provider": "fal" }
 ```
 
-A static host has no such endpoint. Until one is wired up, the flow fails with a
-retryable error — see `docs/AUDIT.md`, finding #1.
+GitHub Pages cannot answer that request (405), which is why the deployed build
+used to fail at this step. `server/worker.js` is the missing piece: a Cloudflare
+Worker that holds the provider key, builds a scene prompt from the request, calls
+an image-editing model (FLUX Kontext / Gemini Flash Image / Seedream 4.0) and
+returns the edited photo as a data URL.
+
+```bash
+# local, with a real key (same port the dev proxy expects)
+PROVIDER=fal FAL_KEY=xxxx node server/live.mjs
+npm run dev
+
+# no key: echoes the uploaded photo, enough to exercise the UI
+PROVIDER=mock node server/live.mjs
+
+# production
+cd server && npx wrangler deploy && npx wrangler secret put FAL_KEY
+VITE_GENERATE_ENDPOINT="https://im-busy-gen.<subdomain>.workers.dev/generate" npm run build
+```
+
+Full setup, provider pricing and the API contract: [`server/README.md`](server/README.md).
 
 ## Develop
 

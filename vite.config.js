@@ -9,6 +9,13 @@ export default defineConfig({
     assetsDir: 'assets',
     target: 'es2020',
   },
+  server: {
+    // `npm run dev` talks to server/mock.mjs so the generate flow works locally
+    // without any provider key.
+    proxy: {
+      '/api': { target: 'http://127.0.0.1:8787', changeOrigin: true },
+    },
+  },
   test: {
     environment: 'jsdom',
     include: ['tests/**/*.test.js'],

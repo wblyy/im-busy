@@ -185,7 +185,9 @@ export class CameraCapture {
     errorEl.style.display = 'none'
 
     const sceneName = this._scene ? pickLang(this._scene.names, getLang()) : 'busy'
+    const sceneId = this._scene?.id || ''
     const category = this._scene?.category || 'work'
+    const hint = this._scene ? pickLang(this._scene.cameraHint, getLang()) : ''
 
     this._abortController = new AbortController()
     const timer = setTimeout(() => this._abortController.abort(), GENERATE_TIMEOUT_MS)
@@ -194,13 +196,16 @@ export class CameraCapture {
       const res = await fetch(GENERATE_ENDPOINT, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ image: dataUrl, sceneName, category }),
+        body: JSON.stringify({ image: dataUrl, sceneId, sceneName, sceneCategory: category, hint }),
         signal: this._abortController.signal,
       })
       clearTimeout(timer)
       if (!res.ok) {
         const body = await res.json().catch(() => ({ error: `HTTP ${res.status}` }))
-        throw new Error(body.error || `HTTP ${res.status}`)
+        const err = new Error(body.error || `HTTP ${res.status}`)
+        // A static host answers 404/405 for /api/generate: no proxy is wired up.
+        err.code = res.status === 404 || res.status === 405 ? 'no_service' : 'provider'
+        throw err
       }
       const data = await res.json()
       if (!data.image) throw new Error('No image returned')
@@ -217,7 +222,7 @@ export class CameraCapture {
       console.error('Image generation failed:', err)
       this._state = 'error'
       loading.style.display = 'none'
-      this._showError(t('camera.error'))
+      this._showError(err?.code === 'no_service' ? t('camera.noService') : t('camera.error'))
     }
   }
 

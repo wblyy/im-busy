@@ -47,6 +47,7 @@ export default {
   'camera.generating': "生成中...",
   'camera.error': "生成失败，点击重试",
   'camera.close': '关闭',
+  'camera.noService': '生成服务还没接上',
   'camera.denied': "需要相机权限",
 
   // upload
