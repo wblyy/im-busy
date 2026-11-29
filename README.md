@@ -1,28 +1,32 @@
 # I'm BUSY (忙着呢)
 
-Generate a convincing "I'm busy right now" photo, with EXIF metadata that matches
-the scene: 24 scenes × four time slots, an editable phone model and location, and
-a save path that writes real EXIF into the JPEG.
+A chat-shaped answer to "where are you?". Someone you know asks for a photo; the
+reply you compose is a single outgoing bubble — 24 scenes × four time slots, an
+editable phone model and location, and a Send button that saves the photo with
+real EXIF baked into the JPEG.
 
 Live: <https://wblyy.github.io/im-busy/>
 
 ## What it does
 
-- **24 busy scenes** in 8 categories, grouped in a scrollable grid.
+- **A conversation, not a tool page.** The thread opens with two messages from
+  someone asking where you are; the reply is one large outgoing bubble.
+- **24 busy scenes** in 8 categories, as chips in the bubble plus a full sheet.
 - **Time-aware**: the current hour decides the default scene, which photo slot
-  is shown first, the quick-pick bar, and the UI atmosphere colour.
-- **Swipe** the photo horizontally to move between morning / afternoon / evening /
-  night shots of the same scene.
-- **Make your own**: take or upload a photo, then hand it to an image generator
-  (see *Image generation* below).
+  is shown first, the chips, and the UI atmosphere colour.
+- **Swipe** the photo to move between morning / afternoon / evening / night shots
+  of the same scene.
+- **Make your own**: the camera button in the chat bar takes or uploads a photo,
+  then hands it to an image generator (see *Image generation*).
 - **EXIF editor**: tap the badge on the photo to change phone brand/model,
-  coordinates, or search an address; the saved JPEG gets the edited values.
-- **Save** via Web Share (mobile, lands in Photos), download link, or a
-  long-press overlay inside iframes where downloads are blocked.
+  coordinates, or search an address; the sent JPEG gets the edited values.
+- **Send = save.** On a phone this opens the share sheet (the photo can go
+  straight into the chat you are in); desktop downloads it; in a cross-origin
+  iframe it shows a long-press overlay instead of pretending a save happened.
 - **Bilingual** zh/en, auto-detected, persisted, switchable at runtime.
 - **Offline**: service worker caches the shell and scene photos on first use.
-- **Two themes**: warm near-black (default) and warm paper light, switchable in
-  the header and remembered per device; `?theme=light` overrides for one visit.
+- **Two themes**: warm near-black (default) and warm paper light, remembered per
+  device; `?theme=light` overrides for one visit.
 
 ## Stack
 
@@ -34,12 +38,11 @@ runtime dependency. No framework by design: the whole app is one screen.
 ```
 src/
   main.js                 entry: mount app, register service worker
-  app.js                  shell markup + wiring + camera stage orchestration
+  app.js                  the chat shell: thread, reply bubble, send flow, camera
   components/
     photo-viewer.js       photo, swipe slots, dots, EXIF badge + editor sheet
     scene-selector.js     category grid, emits scenechange
     quick-pick-bar.js     five time-aware pills + More
-    save-button.js        FAB, states, toast; delegates to services/exif
     camera-capture.js     upload / camera / generate / retry
   services/
     exif.js               EXIF build + save (share → download → manual)
@@ -59,7 +62,8 @@ src/
 public/
   scenes/{id}/{slot}.{webp,jpg}   scene photos (26 MB total)
   icons/, manifest.json, sw.js
-tests/                    Vitest: time, i18n, scenes, exif, photo, storage, theme, escaping
+tests/                    Vitest: time, i18n, scenes, exif, photo, storage, theme,
+                          escaping, locale parity, prompt coverage
 docs/AUDIT.md             what was broken on the live build + optimisation plan
 docs/UI.md                the visual system and why it changed
 ```
@@ -110,7 +114,7 @@ Full setup, provider pricing and the API contract: [`server/README.md`](server/R
 npm install
 npm run dev        # http://localhost:5173/im-busy/  (base path matters)
 npm run build      # → dist/, ready for GitHub Pages
-npm test           # 37 unit tests
+npm test           # 43 unit tests
 npm run preview    # http://localhost:8080/im-busy/
 ```
 

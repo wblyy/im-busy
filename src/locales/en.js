@@ -40,6 +40,21 @@ export default {
   'time.evening': "Evening",
   'time.night': "Night",
 
+  // chat
+  'chat.status': 'online',
+  'chat.day': 'Today',
+  'chat.msg1': 'Hey, where are you?',
+  'chat.msg2': 'Send me a photo 👀',
+  'chat.replyPlaceholder': 'Choose a scene…',
+  'chat.allScenes': 'All scenes',
+  'chat.send': 'Send',
+  'chat.sending': 'Sending…',
+  'chat.sent': 'Saved to album',
+  'chat.edit': 'Edit',
+  'chat.after': 'So busy 😍',
+  'chat.attach': 'Take or upload a photo',
+  'chat.sheetTitle': 'Choose a scene',
+
   // camera
   'camera.hint': "Upload a photo or take one",
   'camera.upload': "Upload Photo",

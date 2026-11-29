@@ -40,6 +40,21 @@ export default {
   'time.evening': "傍晚",
   'time.night': "夜晚",
 
+  // chat
+  'chat.status': '在线',
+  'chat.day': '今天',
+  'chat.msg1': '在干嘛呢？',
+  'chat.msg2': '拍张照片看看 👀',
+  'chat.replyPlaceholder': '选一个场景…',
+  'chat.allScenes': '全部场景',
+  'chat.send': '发送',
+  'chat.sending': '发送中…',
+  'chat.sent': '已保存到相册',
+  'chat.edit': '改一下',
+  'chat.after': '这么忙呀 😍',
+  'chat.attach': '拍一张或上传',
+  'chat.sheetTitle': '选一个场景',
+
   // camera
   'camera.hint': "上传照片或拍一张",
   'camera.upload': "上传照片",

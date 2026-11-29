@@ -1,26 +1,21 @@
 /* =========================================================================
-   I'm BUSY — visual system
+   I'm BUSY — a conversation, not a tool page
 
-   Two themes, one layout:
-   - dark  : warm near-black ("darkroom"), the default
-   - light : warm paper cream ("contact sheet"), opt-in
+   The whole surface is one chat thread with the person who is asking where you
+   are. The reply is a large outgoing bubble: the photo, the scene chips and a
+   single "send" button. Sending is saving.
 
-   Rules of the house
-   1. Never pure #000 or #fff for large surfaces — everything is tinted warm.
-   2. The photo is the only saturated thing on screen. Chrome stays quiet.
-   3. Accent (amber) marks exactly two things: the primary CTA and the
-      current time slot. Everything else uses ink or tinted neutrals.
-   4. One radius family (28 / 20 / 14 / 999) and one easing curve.
+   Themes: warm near-black (default) and warm paper light.
+   Rules: the photo is the only saturated thing; chrome stays quiet; accent is
+   reserved for the send button and the active time dot.
    ========================================================================= */
 
 :root {
   color-scheme: dark;
 
-  /* typography */
   --font: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', 'Hiragino Sans GB',
     'Microsoft YaHei', sans-serif;
 
-  /* surfaces — warm, never neutral grey */
   --bg: #16120f;
   --bg-glow: rgba(240, 170, 100, 0.07);
   --surface: #1e1915;
@@ -36,32 +31,25 @@
   --inverted-bg: #f7f1e8;
   --inverted-ink: #1c1713;
 
-  /* accent — amber, re-tuned per time of day */
   --accent: #e8a34c;
   --accent-ink: #2a1b0a;
   --accent-soft: rgba(232, 163, 76, 0.16);
   --accent-glow: rgba(232, 163, 76, 0.28);
 
-  /* feedback */
   --ok: #7fbf9b;
   --bad: #e08a7e;
 
-  /* geometry */
   --r-xl: 28px;
   --r-lg: 20px;
   --r-md: 14px;
   --r-pill: 999px;
   --gutter: 14px;
-  --header-h: 52px;
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
 
-  /* depth — soft and warm, never a hard black drop */
   --shadow-card: 0 18px 40px -18px rgba(0, 0, 0, 0.75), 0 2px 8px rgba(0, 0, 0, 0.35);
   --shadow-float: 0 10px 30px -10px rgba(0, 0, 0, 0.7);
-  --shadow-fab: 0 8px 24px -6px var(--accent-glow);
 
-  /* motion */
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   --dur: 0.22s;
 }
@@ -71,7 +59,7 @@
   --bg: #f6f0e6;
   --bg-glow: rgba(201, 122, 30, 0.06);
   --surface: #fffdf8;
-  --surface-2: #f0e8dc;
+  --surface-2: #efe7da;
   --surface-3: #e6dccd;
   --ink: #221b15;
   --ink-2: #6d6156;
@@ -88,11 +76,10 @@
   --accent-glow: rgba(185, 114, 42, 0.26);
   --ok: #2f7d5b;
   --bad: #b4553f;
-  --shadow-card: 0 22px 44px -22px rgba(80, 55, 30, 0.45), 0 2px 6px rgba(80, 55, 30, 0.1);
-  --shadow-float: 0 12px 28px -14px rgba(80, 55, 30, 0.5);
+  --shadow-card: 0 20px 40px -22px rgba(80, 55, 30, 0.4), 0 2px 6px rgba(80, 55, 30, 0.08);
+  --shadow-float: 0 12px 28px -14px rgba(80, 55, 30, 0.45);
 }
 
-/* Time-of-day tints the chrome, never the photo. */
 [data-atmosphere='morning'] {
   --accent: #eda452;
   --bg: #191410;
@@ -159,10 +146,8 @@ body {
   min-height: 100vh;
   min-height: 100dvh;
   overflow-x: hidden;
-  padding-bottom: calc(8px + var(--safe-bottom));
 }
 
-/* A single soft light from the top — the page is never a flat black field. */
 #app::before {
   content: '';
   position: fixed;
@@ -185,45 +170,99 @@ select:focus-visible {
   outline-offset: 2px;
 }
 
-/* --------------------------------------------------------------- header */
+/* ------------------------------------------------------------------ chat */
 
-.immersive-header {
+.chat {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+.chat-brand {
+  padding: calc(var(--safe-top) + 8px) 0 2px;
+  text-align: center;
+  font-size: 9px;
+  font-weight: 650;
+  letter-spacing: 0.3em;
+  color: var(--ink-3);
+  opacity: 0.8;
+}
+
+.chat-header {
   position: sticky;
   top: 0;
   z-index: 20;
-  height: var(--header-h);
-  padding: var(--safe-top) var(--gutter) 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  background: color-mix(in srgb, var(--bg) 82%, transparent);
+  gap: 10px;
+  height: 54px;
+  padding: 0 var(--gutter);
+  background: color-mix(in srgb, var(--bg) 84%, transparent);
   -webkit-backdrop-filter: blur(18px) saturate(1.1);
   backdrop-filter: blur(18px) saturate(1.1);
+  border-bottom: 1px solid var(--line);
 }
 
-.app-title {
-  font-size: 12px;
+.chat-peer {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+
+.chat-avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  background: linear-gradient(145deg, #f2a2a2, #c2564f);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  flex-shrink: 0;
+}
+
+.chat-peer-text {
+  min-width: 0;
+}
+
+.chat-name {
+  font-size: 13.5px;
   font-weight: 650;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
+  letter-spacing: 0.01em;
   color: var(--ink);
-  opacity: 0.86;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.chat-status {
+  font-size: 10px;
+  color: var(--ok);
+  letter-spacing: 0.02em;
 }
 
 .header-actions {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
+  flex-shrink: 0;
 }
 
 .lang-btn,
 .theme-btn {
-  height: 30px;
+  height: 29px;
   border: 1px solid var(--line);
   background: transparent;
   color: var(--ink-2);
   border-radius: var(--r-pill);
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: 600;
   letter-spacing: 0.04em;
   display: inline-flex;
@@ -234,11 +273,11 @@ select:focus-visible {
 }
 
 .lang-btn {
-  padding: 0 11px;
+  padding: 0 10px;
 }
 
 .theme-btn {
-  width: 30px;
+  width: 29px;
   padding: 0;
 }
 
@@ -249,35 +288,99 @@ select:focus-visible {
   background: var(--fill);
 }
 
-.lang-btn:active,
-.theme-btn:active {
-  transform: scale(0.94);
-}
-
 .theme-btn svg {
-  width: 15px;
-  height: 15px;
+  width: 14px;
+  height: 14px;
 }
 
-/* ----------------------------------------------------------- photo stage */
+/* ---------------------------------------------------------------- thread */
 
-.photo-area {
-  position: relative;
-  z-index: 1;
-  padding: 8px var(--gutter) 0;
+.chat-thread {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 7px;
+  padding: 10px var(--gutter) 6px;
 }
 
-.photo-stage {
-  position: relative;
-  width: 100%;
-  height: clamp(380px, 62dvh, 580px);
-  border-radius: var(--r-xl);
-  overflow: hidden;
+.chat-day {
+  align-self: center;
+  margin: 2px 0 6px;
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  opacity: 0.85;
+}
+
+/* incoming message */
+.msg.incoming {
+  max-width: 78%;
+  padding: 9px 13px;
+  border-radius: 17px 17px 17px 5px;
+  background: var(--surface-2);
+  color: var(--ink);
+  font-size: 13.5px;
+  line-height: 1.45;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+}
+
+.msg.incoming.after {
+  animation: msg-in 0.32s var(--ease) both;
+}
+
+@keyframes msg-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ------------------------------------------------------------- composer */
+
+/* the outgoing reply bubble */
+.composer {
+  align-self: flex-end;
+  /* The draft reply grows to fill the space between the thread and the input
+     bar, so the conversation never leaves a dead gap above the keyboard. */
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 94%;
+  max-width: 400px;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border-radius: 20px 20px 5px 20px;
   background: var(--surface);
+  border: 1px solid var(--line);
   box-shadow: var(--shadow-card);
-  /* hairline of light on the edge keeps the photo from bleeding into the page */
-  outline: 1px solid var(--line);
-  outline-offset: -1px;
+  transition: border-radius var(--dur) var(--ease);
+}
+
+.reply-photo-wrap {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 190px;
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--surface-2);
+}
+
+.reply-photo {
+  position: relative;
+  height: 100%;
+  min-height: 190px;
+  width: 100%;
 }
 
 .photo-frame {
@@ -297,177 +400,7 @@ select:focus-visible {
   -webkit-user-select: none;
   user-select: none;
   -webkit-user-drag: none;
-  transition: filter var(--dur) var(--ease);
 }
-
-/* ------------------------------------------------------------- exif badge */
-
-.exif-badge {
-  position: absolute;
-  top: 12px;
-  left: 12px;
-  z-index: 15;
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  max-width: calc(100% - 24px);
-  padding: 6px 11px;
-  border-radius: var(--r-pill);
-  background: rgba(18, 14, 11, 0.58);
-  border: 1px solid rgba(255, 246, 235, 0.12);
-  -webkit-backdrop-filter: blur(14px) saturate(1.2);
-  backdrop-filter: blur(14px) saturate(1.2);
-  color: rgba(255, 248, 240, 0.9);
-  font-size: 10.5px;
-  font-weight: 500;
-  letter-spacing: 0.02em;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  cursor: pointer;
-  pointer-events: auto;
-  transition: background var(--dur) var(--ease), border-color var(--dur) var(--ease);
-}
-
-.exif-badge:active {
-  background: rgba(18, 14, 11, 0.72);
-}
-
-.exif-line {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-}
-
-.exif-icon {
-  font-size: 9px;
-  opacity: 0.85;
-}
-
-.exif-val-dev,
-.exif-val-time {
-  max-width: 118px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-/* separator between the three values, drawn by CSS so the markup stays plain */
-.exif-line + .exif-line::before {
-  content: '·';
-  margin-right: 3px;
-  opacity: 0.45;
-}
-
-/* ---------------------------------------------------------- scene overlay */
-
-.scene-overlay {
-  position: absolute;
-  inset: auto 0 0 0;
-  padding: 84px 16px 15px;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  pointer-events: none;
-  background: linear-gradient(
-    180deg,
-    transparent 0%,
-    rgba(12, 9, 7, 0.22) 42%,
-    rgba(12, 9, 7, 0.82) 100%
-  );
-}
-
-.scene-info {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-}
-
-.scene-emoji {
-  font-size: 15px;
-  filter: saturate(1.05);
-}
-
-.scene-name {
-  font-size: 21px;
-  font-weight: 650;
-  letter-spacing: -0.01em;
-  color: #fffaf3;
-  text-shadow: 0 1px 16px rgba(0, 0, 0, 0.55), 0 1px 3px rgba(0, 0, 0, 0.35);
-}
-
-.overlay-bottom-row {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  width: 100%;
-  /* leaves room for the save FAB sitting in the corner */
-  padding-right: 66px;
-  pointer-events: auto;
-}
-
-.time-indicators {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.time-dot {
-  width: 5px;
-  height: 5px;
-  border-radius: var(--r-pill);
-  background: rgba(255, 250, 243, 0.38);
-  transition: width var(--dur) var(--ease), background var(--dur) var(--ease);
-}
-
-.time-dot.active {
-  width: 16px;
-  background: var(--accent);
-}
-
-.time-dot.custom-dot {
-  width: 5px;
-  height: 5px;
-  border-radius: 1px;
-  transform: rotate(45deg);
-  background: rgba(255, 250, 243, 0.6);
-}
-
-.time-dot.custom-dot.active {
-  width: 7px;
-  height: 7px;
-  background: var(--accent);
-}
-
-/* "Make your own" — a quiet glass pill, not a second primary button */
-.ai-gen-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  margin-left: auto;
-  padding: 7px 13px;
-  border-radius: var(--r-pill);
-  border: 1px solid rgba(255, 246, 235, 0.22);
-  background: rgba(18, 14, 11, 0.42);
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
-  color: #fffaf3;
-  font-size: 12px;
-  font-weight: 600;
-  transition: background var(--dur) var(--ease), transform 0.1s var(--ease);
-}
-
-.ai-gen-btn svg {
-  width: 14px;
-  height: 14px;
-  opacity: 0.85;
-}
-
-.ai-gen-btn:active {
-  transform: scale(0.96);
-  background: rgba(18, 14, 11, 0.6);
-}
-
-/* photo empty / loading states */
 
 .photo-skeleton {
   width: 100%;
@@ -487,214 +420,179 @@ select:focus-visible {
 }
 
 .photo-empty-icon {
-  font-size: 34px;
+  font-size: 30px;
   opacity: 0.35;
 }
 
 .photo-empty-text {
-  font-size: 13px;
+  font-size: 12.5px;
   color: var(--ink-3);
 }
 
-/* ------------------------------------------------------------------ FAB */
-
-.fab-save {
+/* EXIF badge — always reads as photo metadata, so it keeps a dark glass even in
+   the light theme. */
+.exif-badge {
   position: absolute;
-  right: calc(var(--gutter) + 14px);
-  bottom: 14px;
-  z-index: 18;
-  width: 50px;
-  height: 50px;
-  border: none;
-  border-radius: 50%;
-  background: var(--accent);
-  color: var(--accent-ink);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: var(--shadow-fab);
-  transition: transform 0.12s var(--ease), background var(--dur) var(--ease),
-    box-shadow var(--dur) var(--ease);
-}
-
-.fab-save:active {
-  transform: scale(0.92);
-}
-
-.fab-icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  line-height: 1;
-}
-
-.fab-icon svg {
-  width: 21px;
-  height: 21px;
-  stroke: var(--accent-ink);
-}
-
-.fab-save.saving {
-  opacity: 0.72;
-  pointer-events: none;
-}
-
-.fab-save.success {
-  background: var(--ok);
-  color: #08130d;
-}
-
-.fab-save.success .fab-icon svg {
-  stroke: #08130d;
-}
-
-.fab-save.error {
-  background: var(--bad);
-  color: #1a0906;
-}
-
-/* ------------------------------------------------------- first-run hint */
-
-.first-hint {
-  position: absolute;
-  left: 50%;
-  bottom: 74px;
-  transform: translateX(-50%);
+  top: 10px;
+  left: 10px;
   z-index: 15;
-  padding: 8px 14px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: calc(100% - 20px);
+  padding: 5px 9px;
   border-radius: var(--r-pill);
-  background: rgba(18, 14, 11, 0.62);
+  background: rgba(18, 14, 11, 0.56);
   border: 1px solid rgba(255, 246, 235, 0.12);
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
-  color: rgba(255, 248, 240, 0.86);
-  font-size: 11.5px;
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  backdrop-filter: blur(14px) saturate(1.2);
+  color: rgba(255, 248, 240, 0.9);
+  font-size: 9.5px;
   font-weight: 500;
+  letter-spacing: 0.02em;
   white-space: nowrap;
-  pointer-events: none;
-  opacity: 1;
-  transition: opacity 0.45s var(--ease), transform var(--dur) var(--ease);
-}
-
-.first-hint.hidden {
-  opacity: 0;
-  transform: translateX(-50%) translateY(-4px);
-}
-
-/* ------------------------------------------------------- message bubble */
-
-/* A heads-up banner rather than a card: it covers the header for a few
-   seconds, like a real notification, and never hides the photo or its badge. */
-.notify-bubble {
-  position: fixed;
-  top: calc(var(--safe-top) + 7px);
-  left: 50%;
-  transform: translateX(-50%) translateY(-8px);
-  width: calc(100% - 2 * var(--gutter));
-  max-width: calc(460px - 2 * var(--gutter));
-  z-index: 60;
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  height: 44px;
-  padding: 0 12px;
-  border-radius: var(--r-md);
-  background: color-mix(in srgb, var(--surface) 90%, transparent);
-  border: 1px solid var(--line);
-  -webkit-backdrop-filter: blur(22px) saturate(1.2);
-  backdrop-filter: blur(22px) saturate(1.2);
-  box-shadow: var(--shadow-float);
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.32s var(--ease), transform 0.32s var(--ease);
-}
-
-.notify-bubble.visible {
-  opacity: 1;
-  transform: translateX(-50%) translateY(0);
-}
-
-.notify-bubble.hiding {
-  opacity: 0;
-  transform: translateX(-50%) translateY(-6px);
-}
-
-.notify-avatar {
-  flex-shrink: 0;
-  width: 28px;
-  height: 28px;
-  border-radius: 9px;
-  background: linear-gradient(145deg, #34c759, #1f9d4d);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 14px;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
-}
-
-.notify-body {
-  flex: 1;
-  min-width: 0;
   overflow: hidden;
-  white-space: nowrap;
   text-overflow: ellipsis;
-  font-size: 12.5px;
-  line-height: 1.2;
+  cursor: pointer;
+  pointer-events: auto;
 }
 
-.notify-sender {
-  display: inline;
-  margin-right: 6px;
-  font-size: 12.5px;
-  font-weight: 650;
-  color: var(--ink);
+.exif-badge:active {
+  background: rgba(18, 14, 11, 0.72);
 }
 
-.notify-text {
-  display: inline;
-  font-size: 12.5px;
-  font-weight: 450;
+.exif-line {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.exif-icon {
+  font-size: 8px;
+  opacity: 0.85;
+}
+
+.exif-val-dev,
+.exif-val-time {
+  max-width: 96px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.exif-line + .exif-line::before {
+  content: '·';
+  margin-right: 2px;
+  opacity: 0.45;
+}
+
+/* time-slot dots, floating on the photo */
+.time-indicators {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.time-indicators-floating {
+  position: absolute;
+  left: 50%;
+  bottom: 9px;
+  transform: translateX(-50%);
+  z-index: 12;
+  padding: 4px 8px;
+  border-radius: var(--r-pill);
+  background: rgba(18, 14, 11, 0.4);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+
+.time-indicators-floating .time-dot {
+  background: rgba(255, 250, 243, 0.4);
+}
+
+.time-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: var(--r-pill);
+  background: rgba(255, 250, 243, 0.4);
+  transition: width var(--dur) var(--ease), background var(--dur) var(--ease);
+}
+
+.time-dot.active {
+  width: 15px;
+  background: var(--accent);
+}
+
+.time-dot.custom-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 1px;
+  transform: rotate(45deg);
+  background: rgba(255, 250, 243, 0.6);
+}
+
+.time-dot.custom-dot.active {
+  width: 7px;
+  height: 7px;
+  background: var(--accent);
+}
+
+/* caption under the photo inside the bubble */
+.reply-caption {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 0 4px;
+  font-size: 12px;
   color: var(--ink-2);
 }
 
-/* ----------------------------------------------------------- quick picks */
-
-.quick-pick-bar {
-  position: sticky;
-  top: var(--header-h);
-  z-index: 19;
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  height: 56px;
-  padding: 0 var(--gutter);
-  overflow-x: auto;
-  overflow-y: hidden;
-  background: color-mix(in srgb, var(--bg) 86%, transparent);
-  -webkit-backdrop-filter: blur(16px);
-  backdrop-filter: blur(16px);
-  -webkit-overflow-scrolling: touch;
-  scrollbar-width: none;
+.reply-emoji {
+  font-size: 12px;
 }
 
-.quick-pick-bar::-webkit-scrollbar {
+.reply-name {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.reply-time {
+  margin-left: auto;
+  font-size: 10px;
+  color: var(--ink-3);
+  letter-spacing: 0.02em;
+}
+
+/* scene chips inside the bubble */
+.reply-chips {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0 4px;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.reply-chips::-webkit-scrollbar {
   display: none;
 }
 
 .quick-pill {
   flex-shrink: 0;
-  height: 32px;
-  padding: 0 12px;
+  height: 28px;
+  padding: 0 10px;
   border-radius: var(--r-pill);
   border: none;
   background: var(--fill);
   color: var(--ink-2);
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.01em;
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
   white-space: nowrap;
   transition: background var(--dur) var(--ease), color var(--dur) var(--ease),
     transform 0.1s var(--ease);
@@ -704,7 +602,6 @@ select:focus-visible {
   transform: scale(0.96);
 }
 
-/* Selected chip inverts instead of shouting in accent. */
 .quick-pill.active {
   background: var(--inverted-bg);
   color: var(--inverted-ink);
@@ -717,36 +614,295 @@ select:focus-visible {
 }
 
 .pill-emoji {
-  font-size: 12px;
+  font-size: 11px;
   line-height: 1;
 }
 
-/* --------------------------------------------------------- scene browse */
-
-.scene-browse {
-  position: relative;
-  z-index: 1;
-  width: 100%;
-  padding: 10px var(--gutter) calc(20px + var(--safe-bottom));
+/* actions row */
+.reply-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 4px 2px;
 }
 
+.reply-more {
+  height: 30px;
+  padding: 0 11px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink-2);
+  font-size: 11.5px;
+  font-weight: 600;
+  transition: background var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+
+.reply-more:hover {
+  background: var(--fill);
+  color: var(--ink);
+}
+
+.reply-send {
+  margin-left: auto;
+  height: 34px;
+  padding: 0 14px 0 16px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: none;
+  border-radius: var(--r-pill);
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: 12.5px;
+  font-weight: 650;
+  letter-spacing: 0.02em;
+  box-shadow: 0 6px 18px -8px var(--accent-glow);
+  transition: transform 0.1s var(--ease), opacity var(--dur) var(--ease),
+    background var(--dur) var(--ease);
+}
+
+.reply-send svg {
+  width: 15px;
+  height: 15px;
+}
+
+.reply-send:active {
+  transform: scale(0.96);
+}
+
+.reply-send.sending {
+  opacity: 0.7;
+  pointer-events: none;
+}
+
+.reply-send.failed {
+  background: var(--bad);
+  color: #1a0906;
+}
+
+/* sent state */
+.sent-line {
+  display: none;
+  align-items: center;
+  gap: 8px;
+  padding: 0 4px 2px;
+}
+
+.composer.sent .reply-chips,
+.composer.sent .reply-actions {
+  display: none;
+}
+
+.composer.sent .sent-line {
+  display: flex;
+}
+
+.sent-meta {
+  font-size: 10.5px;
+  color: var(--ink-3);
+  letter-spacing: 0.02em;
+}
+
+.sent-saved {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--ok);
+}
+
+.sent-edit {
+  margin-left: auto;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--ink-2);
+  font-size: 11.5px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--line-strong);
+}
+
+/* one-time coach line, sitting in the gap above the draft reply */
+.chat-hint {
+  align-self: center;
+  margin-bottom: 2px;
+  padding: 0 8px;
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: var(--ink-3);
+  opacity: 1;
+  transition: opacity 0.45s var(--ease);
+}
+
+.chat-hint.hidden {
+  opacity: 0;
+}
+
+/* -------------------------------------------------------------- chat bar */
+
+.chat-bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 18;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px var(--gutter) calc(8px + var(--safe-bottom));
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+  border-top: 1px solid var(--line);
+}
+
+.chat-attach {
+  flex-shrink: 0;
+  width: 38px;
+  height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink-2);
+  transition: background var(--dur) var(--ease), color var(--dur) var(--ease),
+    transform 0.1s var(--ease);
+}
+
+.chat-attach svg {
+  width: 18px;
+  height: 18px;
+}
+
+.chat-attach:active {
+  transform: scale(0.94);
+}
+
+.chat-attach:hover {
+  color: var(--ink);
+  background: var(--fill);
+}
+
+.chat-input {
+  flex: 1;
+  min-width: 0;
+  height: 38px;
+  padding: 0 14px;
+  text-align: left;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink-3);
+  font-size: 12.5px;
+  transition: border-color var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+
+.chat-input:hover {
+  border-color: var(--line-strong);
+  color: var(--ink-2);
+}
+
+/* ----------------------------------------------------------- scene sheet */
+
+.scene-sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  max-width: 460px;
+  margin: 0 auto;
+}
+
+.scene-sheet[hidden] {
+  display: none;
+}
+
+.scene-sheet-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(10, 8, 6, 0.55);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+  opacity: 0;
+  transition: opacity var(--dur) var(--ease);
+}
+
+.scene-sheet.visible .scene-sheet-backdrop {
+  opacity: 1;
+}
+
+.scene-sheet-panel {
+  position: absolute;
+  inset: auto 0 0 0;
+  display: flex;
+  flex-direction: column;
+  max-height: 78vh;
+  border-radius: var(--r-xl) var(--r-xl) 0 0;
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+  box-shadow: 0 -20px 50px -20px rgba(0, 0, 0, 0.6);
+  transform: translateY(100%);
+  transition: transform 0.28s var(--ease);
+}
+
+.scene-sheet.visible .scene-sheet-panel {
+  transform: translateY(0);
+}
+
+.scene-sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 52px;
+  padding: 0 14px 0 18px;
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--ink);
+  border-bottom: 1px solid var(--line);
+}
+
+.scene-sheet-close {
+  width: 30px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: none;
+  background: var(--fill);
+  color: var(--ink-2);
+}
+
+.scene-sheet-close svg {
+  width: 14px;
+  height: 14px;
+}
+
+.scene-sheet-body {
+  overflow-y: auto;
+  padding: 14px 14px calc(20px + var(--safe-bottom));
+  -webkit-overflow-scrolling: touch;
+}
+
+/* scene grid */
 .scene-grid {
   display: flex;
   flex-direction: column;
-  gap: 22px;
+  gap: 20px;
 }
 
 .category-section {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 9px;
 }
 
 .category-header {
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 10.5px;
+  font-size: 10px;
   font-weight: 650;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -754,7 +910,7 @@ select:focus-visible {
 }
 
 .category-emoji {
-  font-size: 12px;
+  font-size: 11px;
   opacity: 0.9;
 }
 
@@ -880,7 +1036,6 @@ select:focus-visible {
   text-align: center;
   font-size: 15px;
   font-weight: 650;
-  letter-spacing: 0.01em;
   color: var(--ink);
 }
 
@@ -1083,7 +1238,7 @@ select:focus-visible {
   -webkit-backdrop-filter: blur(14px);
   backdrop-filter: blur(14px);
   color: #fffaf3;
-  transition: transform 0.1s var(--ease), background var(--dur) var(--ease);
+  transition: transform 0.1s var(--ease);
 }
 
 .camera-close:active {
@@ -1164,11 +1319,6 @@ select:focus-visible {
   color: var(--accent-ink);
 }
 
-.camera-upload-btn:active {
-  background: var(--accent);
-  opacity: 0.9;
-}
-
 .shutter-btn {
   position: absolute;
   bottom: calc(68px + var(--safe-bottom));
@@ -1247,7 +1397,7 @@ select:focus-visible {
 
 .toast {
   position: fixed;
-  bottom: calc(86px + var(--safe-bottom));
+  bottom: calc(78px + var(--safe-bottom));
   left: 50%;
   transform: translateX(-50%) translateY(8px);
   z-index: 200;
@@ -1349,7 +1499,6 @@ select:focus-visible {
   }
 }
 
-/* Wider screens: keep the phone frame, add a little air around it. */
 @media (min-width: 520px) {
   body {
     background: color-mix(in srgb, var(--bg) 88%, #000);
@@ -1357,6 +1506,5 @@ select:focus-visible {
 
   #app {
     box-shadow: 0 0 0 1px var(--line), 0 40px 80px -40px rgba(0, 0, 0, 0.7);
-    min-height: 100dvh;
   }
 }

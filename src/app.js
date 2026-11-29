@@ -1,27 +1,30 @@
 /**
- * Top-level controller: builds the shell once, then keeps the four components
- * (photo viewer, scene grid, quick pick bar, save FAB) and the camera stage in
- * sync with the single piece of state that matters — the active scene.
+ * The app is a conversation, not a tool page.
+ *
+ * Someone you know asks where you are and for a photo. Instead of a "busy photo
+ * generator" with a download button, the reply is a message you compose: a big
+ * outgoing bubble holding the scene photo, the scene chips and one "send"
+ * button. Sending is saving — on a phone the share sheet opens, so the photo can
+ * go straight into the chat you are already in.
  */
 import { PhotoViewer } from './components/photo-viewer.js'
 import { SceneSelector } from './components/scene-selector.js'
 import { QuickPickBar } from './components/quick-pick-bar.js'
-import { SaveButton } from './components/save-button.js'
 import { CameraCapture } from './components/camera-capture.js'
 import { SCENES } from './data/scenes.js'
 import { getCurrentSlot } from './services/time.js'
-import { t, getLang, toggleLang } from './services/i18n.js'
+import { t, getLang, toggleLang, pickLang } from './services/i18n.js'
+import { getTheme, initTheme, toggleTheme } from './services/theme.js'
 import { getItem, setItem } from './services/storage.js'
 import { quickPickSceneId, quickSceneIds } from './services/smart-defaults.js'
 import { preloadNeighborScenes } from './services/photo.js'
+import { saveWithExif } from './services/exif.js'
 import { esc } from './utils/html.js'
-import { getTheme, initTheme, toggleTheme } from './services/theme.js'
 
 const HINT_KEY = 'im-busy-hint-shown'
 const TIME_TICK_MS = 60_000
-const BUBBLE_SHOW_MS = 800
-const BUBBLE_HIDE_MS = 4_000
-const HINT_VISIBLE_MS = 2_000
+const HINT_VISIBLE_MS = 2_600
+const AFTER_SEND_DELAY_MS = 900
 
 export class App {
   constructor() {
@@ -30,10 +33,11 @@ export class App {
     this.currentScene = null
     this.viewer = null
     this.selector = null
-    this.saveBtn = null
     this.quickPick = null
     this.camera = null
     this._cameraActive = false
+    this._sending = false
+    this._sent = false
     this._camSwipeDown = null
     this._camSwipeUp = null
     this._timeInterval = setInterval(() => this._onTick(), TIME_TICK_MS)
@@ -43,69 +47,103 @@ export class App {
     initTheme()
     const root = document.getElementById('app')
     root.innerHTML = `
-      <!-- Immersive Header -->
-      <header class="immersive-header">
-        <h1 class="app-title">${esc(t('app.title'))}</h1>
-        <div class="header-actions">
-          <button class="theme-btn" id="themeBtn" type="button" aria-label="${esc(t('theme.toggle'))}">
-            ${themeIcon()}
-          </button>
-          <button class="lang-btn" id="langBtn" type="button">${esc(t('lang.toggle'))}</button>
-        </div>
-      </header>
+      <div class="chat">
+        <div class="chat-brand">I'M BUSY</div>
 
-      <!-- Photo area wrapper (for FAB positioning) -->
-      <div class="photo-area">
-        <div class="photo-stage" id="photoStage"></div>
-        <div id="fabArea"></div>
+        <header class="chat-header">
+          <div class="chat-peer">
+            <div class="chat-avatar">❤️</div>
+            <div class="chat-peer-text">
+              <div class="chat-name">${esc(t('notify.sender'))}</div>
+              <div class="chat-status" id="chatStatus">${esc(t('chat.status'))}</div>
+            </div>
+          </div>
+          <div class="header-actions">
+            <button class="theme-btn" id="themeBtn" type="button" aria-label="${esc(t('theme.toggle'))}">
+              ${themeIcon()}
+            </button>
+            <button class="lang-btn" id="langBtn" type="button">${esc(t('lang.toggle'))}</button>
+          </div>
+        </header>
+
+        <main class="chat-thread" id="thread">
+          <div class="chat-day">${esc(t('chat.day'))}</div>
+          <div class="msg incoming" id="msg1">${esc(t('chat.msg1'))}</div>
+          <div class="msg incoming" id="msg2">${esc(t('chat.msg2'))}</div>
+
+          <div class="chat-hint" id="firstHint" style="display:none">${esc(t('first.hint'))}</div>
+
+          <div class="composer" id="composer">
+            <div class="reply-photo-wrap">
+              <div class="reply-photo" id="photoStage"></div>
+            </div>
+            <div class="reply-caption">
+              <span class="reply-emoji" id="replyEmoji"></span>
+              <span class="reply-name" id="replyName"></span>
+            </div>
+            <div class="reply-chips" id="quickPickBar"></div>
+            <div class="reply-actions">
+              <button class="reply-more" id="allScenes" type="button">${esc(t('chat.allScenes'))}</button>
+              <button class="reply-send" id="sendBtn" type="button" aria-label="${esc(t('chat.send'))}">
+                <span class="send-label">${esc(t('chat.send'))}</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5l15-7-5.5 14-3-5.5-6.5-1.5z"/></svg>
+              </button>
+            </div>
+            <div class="sent-line" id="sentLine"></div>
+          </div>
+        </main>
+
+        <div class="chat-bar">
+          <button class="chat-attach" id="attachBtn" type="button" aria-label="${esc(t('chat.attach'))}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></svg>
+          </button>
+          <button class="chat-input" id="sceneEntry" type="button">${esc(t('chat.replyPlaceholder'))}</button>
+        </div>
+
+        <div class="camera-stage" id="cameraStage" style="display:none"></div>
       </div>
 
-      <!-- Camera Capture (hidden until camera-request) -->
-      <div class="camera-stage" id="cameraStage" style="display:none"></div>
-
-      <!-- First-time Hint -->
-      <div class="first-hint" id="firstHint" style="display:none">${esc(t('first.hint'))}</div>
-
-      <!-- Quick Pick Bar -->
-      <div class="quick-pick-bar" id="quickPickBar"></div>
-
-      <!-- Scene Browse (inline, scrollable) -->
-      <div class="scene-browse" id="sceneBrowse"></div>
-
-      <!-- Fake notification bubble -->
-      <div class="notify-bubble" id="notifyBubble">
-        <div class="notify-avatar">💬</div>
-        <div class="notify-body">
-          <div class="notify-sender">${esc(t('notify.sender'))}</div>
-          <div class="notify-text">${esc(t('notify.text'))}</div>
+      <div class="scene-sheet" id="sceneSheet" hidden>
+        <div class="scene-sheet-backdrop" id="sceneSheetBackdrop"></div>
+        <div class="scene-sheet-panel" role="dialog" aria-modal="true" aria-label="${esc(t('chat.sheetTitle'))}">
+          <div class="scene-sheet-head">
+            <span>${esc(t('chat.sheetTitle'))}</span>
+            <button class="scene-sheet-close" id="sceneSheetClose" type="button" aria-label="${esc(t('manualSave.close'))}">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+            </button>
+          </div>
+          <div class="scene-sheet-body" id="sceneBrowse"></div>
         </div>
       </div>
     `
 
-    this.viewer = new PhotoViewer(document.getElementById('photoStage'))
+    this.viewer = new PhotoViewer(document.getElementById('photoStage'), { compact: true })
     this.viewer.lang = getLang()
 
     this.selector = new SceneSelector(document.getElementById('sceneBrowse'), this.scenes)
     this.selector.lang = getLang()
     this.selector.render()
 
-    this.saveBtn = new SaveButton(document.getElementById('fabArea'))
-    this.saveBtn.init({
-      getPhotoUrl: () => this.viewer.getCurrentPhotoUrl(),
-      getExifSettings: () => this.viewer.getExifSettings(),
-    })
-
     this.quickPick = new QuickPickBar(document.getElementById('quickPickBar'))
     this.quickPick.setScenes(quickSceneIds())
     this.quickPick.onSelect((id) => this.selectScene(id))
-    this.quickPick.onMore(() => {
-      document.getElementById('sceneBrowse').scrollIntoView({ behavior: 'smooth' })
-    })
+    this.quickPick.onMore(() => this._openScenes())
 
     document.getElementById('sceneBrowse').addEventListener('scenechange', (e) => {
       this.selectScene(e.detail.sceneId)
-      window.scrollTo({ top: 0, behavior: 'smooth' })
+      this._closeScenes()
     })
+
+    document.getElementById('sendBtn').addEventListener('click', () => this._send())
+    document.getElementById('allScenes').addEventListener('click', () => this._openScenes())
+    document.getElementById('sceneEntry').addEventListener('click', () => this._openScenes())
+    document.getElementById('attachBtn').addEventListener('click', () => this._openCamera())
+    document.getElementById('sceneSheetClose').addEventListener('click', () => this._closeScenes())
+    document.getElementById('sceneSheetBackdrop').addEventListener('click', () => this._closeScenes())
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') this._closeScenes()
+    })
+
     document.getElementById('langBtn').addEventListener('click', () => toggleLang())
     document.getElementById('themeBtn').addEventListener('click', () => {
       toggleTheme()
@@ -115,59 +153,149 @@ export class App {
     window.addEventListener('atmospherechange', (e) => {
       document.documentElement.setAttribute('data-atmosphere', e.detail.slot)
     })
-    document.getElementById('photoStage').addEventListener('camera-request', () => this._openCamera())
 
     this.selectScene(quickPickSceneId())
     document.documentElement.setAttribute('data-atmosphere', this.timeSlot)
-    this._showBubble()
     this._showHintOnce()
   }
+
+  /* --------------------------------------------------------------- scene */
 
   selectScene(sceneId) {
     const scene = this.scenes.find((s) => s.id === sceneId)
     if (!scene) return
     if (this._cameraActive) this._closeCamera()
+    this._resetCompose()
 
     this.currentScene = scene
     this.selector.setActive(sceneId)
     this.viewer.load(scene, this.timeSlot)
-    this.saveBtn.setScene(scene)
     this.quickPick.setActive(sceneId)
+    this._renderCaption()
 
-    // Warm the neighbouring scenes once the current one has settled.
     setTimeout(() => {
       const index = this.scenes.indexOf(scene)
       preloadNeighborScenes(this.scenes, index, this.timeSlot)
     }, 300)
   }
 
-  _onTick() {
-    const slot = getCurrentSlot()
-    if (slot === this.timeSlot) return
-    this.timeSlot = slot
-    this.quickPick.setScenes(quickSceneIds())
-    if (this.currentScene) {
-      this.quickPick.setActive(this.currentScene.id)
-      this.viewer.load(this.currentScene, slot)
+  _renderCaption() {
+    if (!this.currentScene) return
+    const emoji = document.getElementById('replyEmoji')
+    const name = document.getElementById('replyName')
+    if (emoji) emoji.textContent = this.currentScene.emoji
+    if (name) name.textContent = pickLang(this.currentScene.names, getLang())
+  }
+
+  /* ---------------------------------------------------------------- send */
+
+  async _send() {
+    if (this._sending || this._sent || !this.currentScene) return
+    const url = this.viewer.getCurrentPhotoUrl()
+    if (!url) return
+
+    const button = document.getElementById('sendBtn')
+    const settings = this.viewer.getExifSettings()
+    const gps = settings.gps || this.currentScene.gps
+
+    this._sending = true
+    button.classList.add('sending')
+    button.disabled = true
+    this._setSendLabel(t('chat.sending'))
+
+    try {
+      const how = await saveWithExif(url, gps, undefined, { device: settings.device })
+      this._sending = false
+      button.classList.remove('sending')
+      button.disabled = false
+      this._setSendLabel(t('chat.send'))
+
+      if (how === 'manual') {
+        // The image is on screen waiting for a long-press; not a send yet.
+        return
+      }
+      navigator.vibrate?.(12)
+      this._markSent()
+    } catch (err) {
+      this._sending = false
+      button.classList.remove('sending')
+      button.disabled = false
+      this._setSendLabel(t('chat.send'))
+      if (err?.name === 'AbortError') return
+      console.error('Send failed:', err)
+      button.classList.add('failed')
+      this._toast(t('toast.saveFail'), 'error')
+      setTimeout(() => button.classList.remove('failed'), 1200)
     }
   }
 
-  /* ------------------------------------------------------------------ camera */
+  _setSendLabel(text) {
+    const label = document.querySelector('#sendBtn .send-label')
+    if (label) label.textContent = text
+  }
+
+  _markSent() {
+    if (this._sent) return
+    this._sent = true
+    document.getElementById('composer').classList.add('sent')
+    document.getElementById('sentLine').innerHTML = `
+      <span class="sent-meta">${clockNow()} ✓✓</span>
+      <span class="sent-saved">${esc(t('chat.sent'))}</span>
+      <button class="sent-edit" id="editBtn" type="button">${esc(t('chat.edit'))}</button>
+    `
+    document.getElementById('editBtn').addEventListener('click', () => this._resetCompose())
+    this._toast(t('chat.sent'), 'success')
+
+    setTimeout(() => {
+      const after = document.createElement('div')
+      after.className = 'msg incoming after'
+      after.id = 'afterMsg'
+      after.textContent = t('chat.after')
+      document.getElementById('thread').appendChild(after)
+      after.scrollIntoView({ behavior: 'smooth', block: 'end' })
+    }, AFTER_SEND_DELAY_MS)
+  }
+
+  _resetCompose() {
+    if (!this._sent) return
+    this._sent = false
+    document.getElementById('composer').classList.remove('sent')
+    const line = document.getElementById('sentLine')
+    if (line) line.innerHTML = ''
+    document.getElementById('afterMsg')?.remove()
+  }
+
+  /* ------------------------------------------------------------ scene UI */
+
+  _openScenes() {
+    const sheet = document.getElementById('sceneSheet')
+    sheet.hidden = false
+    requestAnimationFrame(() => sheet.classList.add('visible'))
+    this.selector.setActive(this.currentScene?.id)
+  }
+
+  _closeScenes() {
+    const sheet = document.getElementById('sceneSheet')
+    if (!sheet || sheet.hidden) return
+    sheet.classList.remove('visible')
+    setTimeout(() => {
+      sheet.hidden = true
+    }, 240)
+  }
+
+  /* -------------------------------------------------------------- camera */
 
   _openCamera() {
     if (this._cameraActive) return
     this._cameraActive = true
     const stage = document.getElementById('cameraStage')
-    const photoStage = document.getElementById('photoStage')
     stage.style.display = ''
-    photoStage.style.display = 'none'
 
     this.camera = new CameraCapture()
     this.camera.setScene(this.currentScene)
     this.camera.onResult((dataUrl) => this._onCameraResult(dataUrl))
     this.camera.mount(stage)
 
-    // Swipe right to leave the camera without generating anything.
     this._camSwipeDown = (e) => {
       this._camStartX = e.clientX
       this._camStartTime = Date.now()
@@ -184,7 +312,7 @@ export class App {
 
   _onCameraResult(dataUrl) {
     document.getElementById('cameraStage').style.display = 'none'
-    document.getElementById('photoStage').style.display = ''
+    this._resetCompose()
     this.viewer.showGeneratedImage(dataUrl)
     this._teardownCamera()
     this._cameraActive = false
@@ -193,7 +321,6 @@ export class App {
   _closeCamera() {
     if (!this._cameraActive) return
     document.getElementById('cameraStage').style.display = 'none'
-    document.getElementById('photoStage').style.display = ''
     this._teardownCamera()
     this._cameraActive = false
   }
@@ -206,33 +333,63 @@ export class App {
     this.camera = null
   }
 
-  /* -------------------------------------------------------------------- misc */
+  /* ---------------------------------------------------------------- misc */
+
+  _onTick() {
+    const slot = getCurrentSlot()
+    if (slot === this.timeSlot) return
+    this.timeSlot = slot
+    this.quickPick.setScenes(quickSceneIds())
+    if (this.currentScene) {
+      this.quickPick.setActive(this.currentScene.id)
+      this.viewer.load(this.currentScene, slot)
+    }
+  }
 
   updateLang() {
     const lang = getLang()
-    document.querySelector('.app-title').textContent = t('app.title')
-    document.getElementById('langBtn').textContent = t('lang.toggle')
+    const setText = (id, value) => {
+      const el = document.getElementById(id)
+      if (el) el.textContent = value
+    }
+    setText('langBtn', t('lang.toggle'))
+    setText('msg1', t('chat.msg1'))
+    setText('msg2', t('chat.msg2'))
+    setText('allScenes', t('chat.allScenes'))
+    setText('sceneEntry', t('chat.replyPlaceholder'))
+    setText('chatStatus', t('chat.status'))
+    const sheetTitle = document.querySelector('.scene-sheet-head span')
+    if (sheetTitle) sheetTitle.textContent = t('chat.sheetTitle')
+    if (!this._sending && !this._sent) this._setSendLabel(t('chat.send'))
+    const hint = document.getElementById('firstHint')
+    if (hint) hint.textContent = t('first.hint')
     const themeBtn = document.getElementById('themeBtn')
     if (themeBtn) {
       themeBtn.setAttribute('aria-label', t('theme.toggle'))
       themeBtn.innerHTML = themeIcon()
     }
-    const hint = document.getElementById('firstHint')
-    if (hint) hint.textContent = t('first.hint')
+    const attach = document.getElementById('attachBtn')
+    if (attach) attach.setAttribute('aria-label', t('chat.attach'))
     this.viewer.setLang(lang)
     this.selector.setLang(lang)
-    this.saveBtn.updateLang()
     this.quickPick.setLang(lang)
+    this._renderCaption()
   }
 
-  _showBubble() {
-    const bubble = document.getElementById('notifyBubble')
-    if (!bubble) return
-    setTimeout(() => bubble.classList.add('visible'), BUBBLE_SHOW_MS)
-    setTimeout(() => {
-      bubble.classList.add('hiding')
-      setTimeout(() => bubble.remove(), 500)
-    }, BUBBLE_HIDE_MS)
+  _toast(text, kind = '') {
+    document.querySelector('.toast')?.remove()
+    const toast = document.createElement('div')
+    toast.className = `toast ${kind}`
+    toast.textContent = text
+    document.body.appendChild(toast)
+    requestAnimationFrame(() => toast.classList.add('visible'))
+    setTimeout(
+      () => {
+        toast.classList.remove('visible')
+        setTimeout(() => toast.remove(), 300)
+      },
+      kind === 'error' ? 2500 : 1800,
+    )
   }
 
   _showHintOnce() {
@@ -250,6 +407,11 @@ export class App {
   destroy() {
     clearInterval(this._timeInterval)
   }
+}
+
+function clockNow() {
+  const now = new Date()
+  return `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`
 }
 
 /** Sun when the light theme is active, moon when the dark one is. */

@@ -24,6 +24,12 @@ export class QuickPickBar {
 
   setActive(id) {
     this.activeId = id
+    // A scene chosen from the full list may not be one of this hour's five
+    // picks. Pin it first so the active chip is always visible.
+    if (id && !this.sceneIds.includes(id)) {
+      this.sceneIds = [id, ...this.sceneIds].slice(0, 6)
+      this.render()
+    }
     for (const pill of this.el.querySelectorAll('.quick-pill[data-id]')) {
       pill.classList.toggle('active', pill.dataset.id === id)
     }

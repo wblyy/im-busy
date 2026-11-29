@@ -16,8 +16,11 @@ export const CUSTOM_SLOT = '__custom__'
 const PROBE_CACHE = new Map()
 
 export class PhotoViewer {
-  constructor(el) {
+  constructor(el, { compact = false } = {}) {
     this.el = el
+    // Compact = the photo lives inside a chat bubble: no scene title and no
+    // "make your own" pill, because the bubble owns those affordances.
+    this.compact = compact
     this.scene = null
     this.sceneId = null
     this.currentSlot = null
@@ -47,7 +50,7 @@ export class PhotoViewer {
 
   setLang(lang) {
     this.lang = lang
-    if (!this.scene) return
+    if (!this.scene || this.compact) return
     const nameEl = this.el.querySelector('.scene-name')
     if (nameEl) nameEl.textContent = pickLang(this.scene.names, this.lang)
     const btnLabel = this.el.querySelector('.ai-gen-btn span')
@@ -61,10 +64,9 @@ export class PhotoViewer {
     const emoji = this.scene ? this.scene.emoji : ''
     const badge = this.scene ? this._exifBadgeHtml() : ''
 
-    this.el.innerHTML = `
-      <div class="photo-frame">
-        <img class="photo-img" src="${esc(src)}" alt="Scene photo" draggable="false" fetchpriority="high" />
-        ${badge}
+    const overlay = this.compact
+      ? `<div class="time-indicators time-indicators-floating">${this._dotsHtml()}</div>`
+      : `
         <div class="scene-overlay">
           <div class="scene-info">
             <span class="scene-emoji">${esc(emoji)}</span>
@@ -77,7 +79,13 @@ export class PhotoViewer {
               <span>${esc(t('upload.btn'))}</span>
             </button>
           </div>
-        </div>
+        </div>`
+
+    this.el.innerHTML = `
+      <div class="photo-frame">
+        <img class="photo-img" src="${esc(src)}" alt="Scene photo" draggable="false" fetchpriority="high" />
+        ${badge}
+        ${overlay}
       </div>
     `
 
