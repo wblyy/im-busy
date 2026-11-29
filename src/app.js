@@ -69,8 +69,8 @@ export class App {
 
         <main class="chat-thread" id="thread">
           <div class="chat-day">${esc(t('chat.day'))}</div>
-          <div class="msg incoming" id="msg1">${esc(t('chat.msg1'))}</div>
-          <div class="msg incoming" id="msg2">${esc(t('chat.msg2'))}</div>
+          <div class="msg incoming" id="msg1"></div>
+          <div class="msg incoming" id="msg2"></div>
 
           <div class="chat-hint" id="firstHint" style="display:none">${esc(t('first.hint'))}</div>
 
@@ -155,6 +155,7 @@ export class App {
       document.documentElement.setAttribute('data-atmosphere', e.detail.slot)
     })
 
+    this._renderMessages()
     this.selectScene(quickPickSceneId())
     document.documentElement.setAttribute('data-atmosphere', this.timeSlot)
     this._showHintOnce()
@@ -172,6 +173,7 @@ export class App {
     this.selector.setActive(sceneId)
     this.viewer.load(scene, this.timeSlot)
     this.quickPick.setActive(sceneId)
+    this._renderMessages()
     this._renderCaption()
 
     setTimeout(() => {
@@ -261,11 +263,27 @@ export class App {
         const after = document.createElement('div')
         after.className = 'msg incoming after'
         after.id = 'afterMsg'
-        after.textContent = this._sceneReply()
+        after.innerHTML = this._messageHtml(this._sceneReply())
         typing.replaceWith(after)
         after.scrollIntoView({ behavior: 'smooth', block: 'end' })
       }, TYPING_MS)
     }, AFTER_SEND_DELAY_MS)
+  }
+
+  /** A bubble body with its WhatsApp-style timestamp. */
+  _messageHtml(text) {
+    return `<span class="msg-text">${esc(text)}</span><span class="msg-time">${clockNow()}</span>`
+  }
+
+  _renderMessages() {
+    const write = (id, text) => {
+      const el = document.getElementById(id)
+      if (el) el.innerHTML = this._messageHtml(text)
+    }
+    write('msg1', t('chat.msg1'))
+    write('msg2', t('chat.msg2'))
+    const after = document.getElementById('afterMsg')
+    if (after) after.innerHTML = this._messageHtml(this._sceneReply())
   }
 
   /** The partner's line for the scene that was just sent. */
@@ -373,8 +391,6 @@ export class App {
       if (el) el.textContent = value
     }
     setText('langBtn', t('lang.toggle'))
-    setText('msg1', t('chat.msg1'))
-    setText('msg2', t('chat.msg2'))
     setText('allScenes', t('chat.allScenes'))
     setText('sceneEntry', t('chat.replyPlaceholder'))
     setText('chatStatus', t('chat.status'))
@@ -393,6 +409,7 @@ export class App {
     this.viewer.setLang(lang)
     this.selector.setLang(lang)
     this.quickPick.setLang(lang)
+    this._renderMessages()
     this._renderCaption()
   }
 

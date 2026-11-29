@@ -16,102 +16,109 @@
   --font: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', 'Hiragino Sans GB',
     'Microsoft YaHei', sans-serif;
 
-  --bg: #16120f;
-  --bg-glow: rgba(240, 170, 100, 0.07);
-  --surface: #1e1915;
-  --surface-2: #272119;
-  --surface-3: #332b22;
-  --ink: #f7f1e8;
-  --ink-2: #b3a79a;
-  --ink-3: #7d7268;
-  --line: rgba(255, 244, 232, 0.08);
-  --line-strong: rgba(255, 244, 232, 0.14);
-  --fill: rgba(255, 244, 232, 0.06);
-  --fill-2: rgba(255, 244, 232, 0.11);
-  --inverted-bg: #f7f1e8;
-  --inverted-ink: #1c1713;
+  /* WhatsApp dark: chat #0B141A, chrome #202C33, outgoing #005C4B */
+  --bg: #0b141a;
+  --chrome-bg: #202c33;
+  --surface: #202c33;
+  --surface-2: #2a3942;
+  --surface-3: #33464f;
+  --ink: #e9edef;
+  --ink-2: #8696a0;
+  --ink-3: #667781;
+  --line: rgba(233, 237, 239, 0.08);
+  --line-strong: rgba(233, 237, 239, 0.16);
+  --fill: rgba(233, 237, 239, 0.06);
+  --fill-2: rgba(233, 237, 239, 0.11);
+  --inverted-bg: #e9edef;
+  --inverted-ink: #111b21;
 
-  --accent: #e8a34c;
-  --accent-ink: #2a1b0a;
-  --accent-soft: rgba(232, 163, 76, 0.16);
-  --accent-glow: rgba(232, 163, 76, 0.28);
+  --bubble-in: #202c33;
+  --outgoing-bg: #005c4b;
+  --outgoing-ink: #e9edef;
+  --chip-bg: rgba(233, 237, 239, 0.09);
+  --chip-ink: #d1d7db;
+  --chip-active-bg: #00a884;
+  --chip-active-ink: #04231c;
 
-  --ok: #7fbf9b;
-  --bad: #e08a7e;
+  --accent: #00a884;
+  --accent-ink: #ffffff;
+  --tick: #53bdeb;
+  --ok: #00a884;
+  --bad: #f15c6d;
 
-  --r-xl: 28px;
-  --r-lg: 20px;
-  --r-md: 14px;
+  --r-xl: 16px;
+  --r-lg: 12px;
+  --r-md: 10px;
   --r-pill: 999px;
-  --gutter: 14px;
+  --gutter: 12px;
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
 
-  --shadow-card: 0 18px 40px -18px rgba(0, 0, 0, 0.75), 0 2px 8px rgba(0, 0, 0, 0.35);
-  --shadow-float: 0 10px 30px -10px rgba(0, 0, 0, 0.7);
+  --shadow-card: 0 1px 1px rgba(0, 0, 0, 0.32);
+  --shadow-float: 0 2px 6px rgba(0, 0, 0, 0.35);
+
+  --wallpaper: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='0.028' stroke-width='1.1'%3E%3Ccircle cx='22' cy='26' r='7'/%3E%3Cpath d='M46 68c7-9 18-9 25 0'/%3E%3Cpath d='M92 34l7 7-7 7-7-7z'/%3E%3Ccircle cx='112' cy='102' r='4'/%3E%3Cpath d='M24 106c5-7 14-7 19 0'/%3E%3Cpath d='M62 18h14'/%3E%3Cpath d='M120 62v12'/%3E%3C/g%3E%3C/svg%3E");
 
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --dur: 0.22s;
+  --dur: 0.18s;
 }
 
 [data-theme='light'] {
   color-scheme: light;
-  --bg: #f6f0e6;
-  --bg-glow: rgba(201, 122, 30, 0.06);
-  --surface: #fffdf8;
-  --surface-2: #efe7da;
-  --surface-3: #e6dccd;
-  --ink: #221b15;
-  --ink-2: #6d6156;
-  --ink-3: #988b7d;
-  --line: rgba(34, 22, 14, 0.09);
-  --line-strong: rgba(34, 22, 14, 0.16);
-  --fill: rgba(34, 22, 14, 0.05);
-  --fill-2: rgba(34, 22, 14, 0.1);
-  --inverted-bg: #221b15;
-  --inverted-ink: #fdf8f0;
-  --accent: #b9722a;
-  --accent-ink: #fff8ee;
-  --accent-soft: rgba(185, 114, 42, 0.12);
-  --accent-glow: rgba(185, 114, 42, 0.26);
-  --ok: #2f7d5b;
-  --bad: #b4553f;
-  --shadow-card: 0 20px 40px -22px rgba(80, 55, 30, 0.4), 0 2px 6px rgba(80, 55, 30, 0.08);
-  --shadow-float: 0 12px 28px -14px rgba(80, 55, 30, 0.45);
+  --bg: #efeae2;
+  --chrome-bg: #f0f2f5;
+  --surface: #ffffff;
+  --surface-2: #f0f2f5;
+  --surface-3: #e4e6e6;
+  --ink: #111b21;
+  --ink-2: #667781;
+  --ink-3: #8696a0;
+  --line: rgba(17, 27, 33, 0.08);
+  --line-strong: rgba(17, 27, 33, 0.16);
+  --fill: rgba(17, 27, 33, 0.05);
+  --fill-2: rgba(17, 27, 33, 0.1);
+  --inverted-bg: #111b21;
+  --inverted-ink: #f7f8fa;
+
+  --bubble-in: #ffffff;
+  --outgoing-bg: #d9fdd3;
+  --outgoing-ink: #111b21;
+  --chip-bg: rgba(255, 255, 255, 0.62);
+  --chip-ink: #3b4a54;
+  --chip-active-bg: #008069;
+  --chip-active-ink: #ffffff;
+
+  --accent: #00a884;
+  --accent-ink: #ffffff;
+  --tick: #53bdeb;
+  --ok: #008069;
+  --bad: #b3261e;
+
+  --shadow-card: 0 1px 1px rgba(11, 20, 26, 0.12);
+  --shadow-float: 0 2px 6px rgba(11, 20, 26, 0.14);
+
+  --wallpaper: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cg fill='none' stroke='%23000' stroke-opacity='0.035' stroke-width='1.1'%3E%3Ccircle cx='22' cy='26' r='7'/%3E%3Cpath d='M46 68c7-9 18-9 25 0'/%3E%3Cpath d='M92 34l7 7-7 7-7-7z'/%3E%3Ccircle cx='112' cy='102' r='4'/%3E%3Cpath d='M24 106c5-7 14-7 19 0'/%3E%3Cpath d='M62 18h14'/%3E%3Cpath d='M120 62v12'/%3E%3C/g%3E%3C/svg%3E");
 }
 
+/* Time of day no longer recolours the brand — an IM palette should stay put.
+   Only the wallpaper shifts by a hair. */
 [data-atmosphere='morning'] {
-  --accent: #eda452;
-  --bg: #191410;
-  --bg-glow: rgba(240, 178, 96, 0.09);
-}
-[data-atmosphere='afternoon'] {
-  --accent: #e8a34c;
+  --bg: #0c151b;
 }
 [data-atmosphere='evening'] {
-  --accent: #d98b4a;
-  --bg: #1a1214;
-  --bg-glow: rgba(216, 139, 104, 0.08);
+  --bg: #0b1319;
 }
 [data-atmosphere='night'] {
-  --accent: #c99a63;
-  --bg: #121011;
-  --bg-glow: rgba(180, 160, 200, 0.05);
+  --bg: #0a1217;
 }
 [data-theme='light'][data-atmosphere='morning'] {
-  --accent: #c9801f;
-  --bg: #fbf5ea;
-}
-[data-theme='light'][data-atmosphere='afternoon'] {
-  --accent: #b9722a;
+  --bg: #f1ece4;
 }
 [data-theme='light'][data-atmosphere='evening'] {
-  --accent: #b4613c;
-  --bg: #f8efe9;
+  --bg: #efe9e2;
 }
 [data-theme='light'][data-atmosphere='night'] {
-  --accent: #8f6c4a;
-  --bg: #efe8df;
+  --bg: #ece7df;
 }
 
 /* ------------------------------------------------------------------ base */
@@ -151,9 +158,9 @@ body {
 #app::before {
   content: '';
   position: fixed;
-  inset: 0 0 auto 0;
-  height: 320px;
-  background: radial-gradient(120% 100% at 50% 0%, var(--bg-glow), transparent 70%);
+  inset: 0;
+  background-image: var(--wallpaper);
+  background-size: 140px 140px;
   pointer-events: none;
   z-index: 0;
 }
@@ -202,9 +209,7 @@ select:focus-visible {
   gap: 10px;
   height: 54px;
   padding: 0 var(--gutter);
-  background: color-mix(in srgb, var(--bg) 84%, transparent);
-  -webkit-backdrop-filter: blur(18px) saturate(1.1);
-  backdrop-filter: blur(18px) saturate(1.1);
+  background: var(--chrome-bg);
   border-bottom: 1px solid var(--line);
 }
 
@@ -309,32 +314,57 @@ select:focus-visible {
 
 .chat-day {
   align-self: center;
-  margin: 2px 0 6px;
-  font-size: 9.5px;
+  margin: 2px 0 8px;
+  padding: 5px 11px;
+  border-radius: 8px;
+  background: var(--bubble-in);
+  font-size: 10px;
   font-weight: 600;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--ink-3);
-  opacity: 0.85;
+  box-shadow: var(--shadow-card);
 }
 
 /* incoming message */
 .msg.incoming {
+  position: relative;
   max-width: 78%;
-  padding: 9px 13px;
-  border-radius: 17px 17px 17px 5px;
-  background: var(--surface-2);
+  padding: 7px 10px 7px 10px;
+  border-radius: 8px 8px 8px 2px;
+  background: var(--bubble-in);
   color: var(--ink);
   font-size: 13.5px;
-  line-height: 1.45;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+  line-height: 1.4;
+  box-shadow: var(--shadow-card);
+}
+
+.msg.incoming::after {
+  content: '';
+  position: absolute;
+  left: -5px;
+  bottom: 0;
+  width: 0;
+  height: 0;
+  border-style: solid;
+  border-width: 0 6px 7px 0;
+  border-color: transparent var(--bubble-in) transparent transparent;
+}
+
+.msg-time {
+  margin-left: 8px;
+  font-size: 9.5px;
+  font-weight: 500;
+  color: var(--ink-3);
+  white-space: nowrap;
+  vertical-align: bottom;
 }
 
 .msg.incoming.typing {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  padding: 12px 13px;
+  padding: 11px 12px;
 }
 
 .msg.incoming.typing span {
@@ -385,6 +415,7 @@ select:focus-visible {
 
 /* the outgoing reply bubble */
 .composer {
+  position: relative;
   align-self: flex-end;
   /* The draft reply grows to fill the space between the thread and the input
      bar, so the conversation never leaves a dead gap above the keyboard. */
@@ -392,22 +423,33 @@ select:focus-visible {
   min-height: 0;
   width: 94%;
   max-width: 400px;
-  padding: 8px;
+  padding: 6px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  border-radius: 20px 20px 5px 20px;
-  background: var(--surface);
-  border: 1px solid var(--line);
+  gap: 6px;
+  border-radius: 8px 8px 2px 8px;
+  background: var(--outgoing-bg);
   box-shadow: var(--shadow-card);
-  transition: border-radius var(--dur) var(--ease);
+}
+
+/* WhatsApp-style tail on the outgoing bubble */
+.composer::after {
+  content: '';
+  position: absolute;
+  right: -5px;
+  bottom: 0;
+  width: 0;
+  height: 0;
+  border-style: solid;
+  border-width: 0 0 7px 7px;
+  border-color: transparent transparent var(--outgoing-bg) transparent;
 }
 
 .reply-photo-wrap {
   position: relative;
   flex: 1 1 auto;
   min-height: 190px;
-  border-radius: 14px;
+  border-radius: 6px;
   overflow: hidden;
   background: var(--surface-2);
 }
@@ -577,9 +619,9 @@ select:focus-visible {
   display: flex;
   align-items: baseline;
   gap: 6px;
-  padding: 0 4px;
+  padding: 0 6px;
   font-size: 12px;
-  color: var(--ink-2);
+  color: color-mix(in srgb, var(--outgoing-ink) 72%, transparent);
 }
 
 .reply-emoji {
@@ -589,7 +631,7 @@ select:focus-visible {
 .reply-name {
   font-size: 12.5px;
   font-weight: 600;
-  color: var(--ink);
+  color: var(--outgoing-ink);
 }
 
 .reply-time {
@@ -606,7 +648,7 @@ select:focus-visible {
   gap: 6px;
   overflow-x: auto;
   overflow-y: hidden;
-  padding: 0 4px;
+  padding: 0 6px;
   scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
 }
@@ -621,8 +663,8 @@ select:focus-visible {
   padding: 0 10px;
   border-radius: var(--r-pill);
   border: none;
-  background: var(--fill);
-  color: var(--ink-2);
+  background: var(--chip-bg);
+  color: var(--chip-ink);
   font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.01em;
@@ -639,14 +681,14 @@ select:focus-visible {
 }
 
 .quick-pill.active {
-  background: var(--inverted-bg);
-  color: var(--inverted-ink);
+  background: var(--chip-active-bg);
+  color: var(--chip-active-ink);
 }
 
 .quick-pill.more {
   background: transparent;
-  color: var(--ink-3);
-  border: 1px solid var(--line);
+  color: var(--chip-ink);
+  border: 1px solid color-mix(in srgb, var(--outgoing-ink) 22%, transparent);
 }
 
 .pill-emoji {
@@ -659,24 +701,24 @@ select:focus-visible {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 0 4px 2px;
+  padding: 0 6px 2px;
 }
 
 .reply-more {
   height: 30px;
   padding: 0 11px;
   border-radius: var(--r-pill);
-  border: 1px solid var(--line);
+  border: 1px solid color-mix(in srgb, var(--outgoing-ink) 22%, transparent);
   background: transparent;
-  color: var(--ink-2);
+  color: color-mix(in srgb, var(--outgoing-ink) 82%, transparent);
   font-size: 11.5px;
   font-weight: 600;
   transition: background var(--dur) var(--ease), color var(--dur) var(--ease);
 }
 
 .reply-more:hover {
-  background: var(--fill);
-  color: var(--ink);
+  background: color-mix(in srgb, var(--outgoing-ink) 10%, transparent);
+  color: var(--outgoing-ink);
 }
 
 .reply-send {
@@ -693,7 +735,6 @@ select:focus-visible {
   font-size: 12.5px;
   font-weight: 650;
   letter-spacing: 0.02em;
-  box-shadow: 0 6px 18px -8px var(--accent-glow);
   transition: transform 0.1s var(--ease), opacity var(--dur) var(--ease),
     background var(--dur) var(--ease);
 }
@@ -721,8 +762,8 @@ select:focus-visible {
 .sent-line {
   display: none;
   align-items: center;
-  gap: 8px;
-  padding: 0 4px 2px;
+  gap: 7px;
+  padding: 0 6px 2px;
 }
 
 .composer.sent .reply-chips,
@@ -736,14 +777,14 @@ select:focus-visible {
 
 .sent-meta {
   font-size: 10.5px;
-  color: var(--ink-3);
+  color: var(--tick);
   letter-spacing: 0.02em;
 }
 
 .sent-saved {
   font-size: 10.5px;
   font-weight: 600;
-  color: var(--ok);
+  color: color-mix(in srgb, var(--outgoing-ink) 62%, transparent);
 }
 
 .sent-edit {
@@ -751,12 +792,12 @@ select:focus-visible {
   padding: 0;
   border: none;
   background: transparent;
-  color: var(--ink-2);
+  color: color-mix(in srgb, var(--outgoing-ink) 78%, transparent);
   font-size: 11.5px;
   font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 3px;
-  text-decoration-color: var(--line-strong);
+  text-decoration-color: color-mix(in srgb, var(--outgoing-ink) 30%, transparent);
 }
 
 /* one-time coach line, sitting in the gap above the draft reply */
@@ -786,9 +827,7 @@ select:focus-visible {
   align-items: center;
   gap: 8px;
   padding: 8px var(--gutter) calc(8px + var(--safe-bottom));
-  background: color-mix(in srgb, var(--bg) 88%, transparent);
-  -webkit-backdrop-filter: blur(18px);
-  backdrop-filter: blur(18px);
+  background: var(--chrome-bg);
   border-top: 1px solid var(--line);
 }
 
@@ -800,7 +839,7 @@ select:focus-visible {
   align-items: center;
   justify-content: center;
   border-radius: 50%;
-  border: 1px solid var(--line);
+  border: 1px solid transparent;
   background: var(--surface);
   color: var(--ink-2);
   transition: background var(--dur) var(--ease), color var(--dur) var(--ease),
@@ -828,7 +867,7 @@ select:focus-visible {
   padding: 0 14px;
   text-align: left;
   border-radius: var(--r-pill);
-  border: 1px solid var(--line);
+  border: 1px solid transparent;
   background: var(--surface);
   color: var(--ink-3);
   font-size: 12.5px;
@@ -973,7 +1012,7 @@ select:focus-visible {
 }
 
 .scene-card.active {
-  box-shadow: 0 0 0 2px var(--accent), 0 10px 22px -12px var(--accent-glow);
+  box-shadow: 0 0 0 2px var(--accent);
 }
 
 .scene-card-thumb {
@@ -1214,8 +1253,8 @@ select:focus-visible {
   padding: 13px;
   border: none;
   border-radius: var(--r-md);
-  background: var(--inverted-bg);
-  color: var(--inverted-ink);
+  background: var(--accent);
+  color: var(--accent-ink);
   font-size: 14px;
   font-weight: 650;
   transition: transform 0.1s var(--ease), opacity var(--dur) var(--ease);

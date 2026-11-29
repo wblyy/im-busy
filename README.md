@@ -25,8 +25,9 @@ Live: <https://wblyy.github.io/im-busy/>
   iframe it shows a long-press overlay instead of pretending a save happened.
 - **Bilingual** zh/en, auto-detected, persisted, switchable at runtime.
 - **Offline**: service worker caches the shell and scene photos on first use.
-- **Two themes**: warm near-black (default) and warm paper light, remembered per
-  device; `?theme=light` overrides for one visit.
+- **Two themes** mapped to WhatsApp's palette — #0B141A / #202C33 / #005C4B dark,
+  #EFEAE2 / white / #D9FDD3 light, #00A884 primary, #53BDEB read ticks — reported
+  per device; `?theme=light` overrides for one visit.
 
 ## Stack
 
