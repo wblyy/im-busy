@@ -42,6 +42,9 @@ export class CameraCapture {
 
     el.innerHTML = `
       <div class="camera-view">
+        <button class="camera-close" type="button" aria-label="${esc(t('camera.close'))}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
         <video class="camera-preview" autoplay playsinline muted style="display:none"></video>
         <canvas class="camera-canvas" style="display:none"></canvas>
         <img class="camera-frozen" style="display:none" alt="" />
@@ -72,6 +75,10 @@ export class CameraCapture {
     this.video = el.querySelector('.camera-preview')
     this.canvas = el.querySelector('.camera-canvas')
 
+    el.querySelector('.camera-close').addEventListener('click', (e) => {
+      e.stopPropagation()
+      el.dispatchEvent(new CustomEvent('camera-cancel', { bubbles: true }))
+    })
     el.querySelector('.camera-upload-btn input').addEventListener('change', (e) => {
       const file = e.target.files?.[0]
       if (file) this._handleUpload(file)

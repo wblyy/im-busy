@@ -24,6 +24,7 @@ export default {
   'quickpick.more': "更多",
 
   // lang
+  'theme.toggle': '切换深浅主题',
   'lang.toggle': "EN",
 
   // pwa
@@ -45,6 +46,7 @@ export default {
   'camera.take': "拍照",
   'camera.generating': "生成中...",
   'camera.error': "生成失败，点击重试",
+  'camera.close': '关闭',
   'camera.denied': "需要相机权限",
 
   // upload

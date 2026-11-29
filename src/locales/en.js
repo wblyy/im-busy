@@ -24,6 +24,7 @@ export default {
   'quickpick.more': "More",
 
   // lang
+  'theme.toggle': 'Switch light / dark theme',
   'lang.toggle': "中文",
 
   // pwa
@@ -45,6 +46,7 @@ export default {
   'camera.take': "Take Photo",
   'camera.generating': "Generating...",
   'camera.error': "Failed, tap to retry",
+  'camera.close': 'Close',
   'camera.denied': "Camera access needed",
 
   // upload

@@ -15,6 +15,7 @@ import { getItem, setItem } from './services/storage.js'
 import { quickPickSceneId, quickSceneIds } from './services/smart-defaults.js'
 import { preloadNeighborScenes } from './services/photo.js'
 import { esc } from './utils/html.js'
+import { getTheme, initTheme, toggleTheme } from './services/theme.js'
 
 const HINT_KEY = 'im-busy-hint-shown'
 const TIME_TICK_MS = 60_000
@@ -39,12 +40,18 @@ export class App {
   }
 
   mount() {
+    initTheme()
     const root = document.getElementById('app')
     root.innerHTML = `
       <!-- Immersive Header -->
       <header class="immersive-header">
         <h1 class="app-title">${esc(t('app.title'))}</h1>
-        <button class="lang-btn" id="langBtn">${esc(t('lang.toggle'))}</button>
+        <div class="header-actions">
+          <button class="theme-btn" id="themeBtn" type="button" aria-label="${esc(t('theme.toggle'))}">
+            ${themeIcon()}
+          </button>
+          <button class="lang-btn" id="langBtn" type="button">${esc(t('lang.toggle'))}</button>
+        </div>
       </header>
 
       <!-- Photo area wrapper (for FAB positioning) -->
@@ -100,6 +107,10 @@ export class App {
       window.scrollTo({ top: 0, behavior: 'smooth' })
     })
     document.getElementById('langBtn').addEventListener('click', () => toggleLang())
+    document.getElementById('themeBtn').addEventListener('click', () => {
+      toggleTheme()
+      document.getElementById('themeBtn').innerHTML = themeIcon()
+    })
     window.addEventListener('langchange', () => this.updateLang())
     window.addEventListener('atmospherechange', (e) => {
       document.documentElement.setAttribute('data-atmosphere', e.detail.slot)
@@ -166,6 +177,7 @@ export class App {
       const dt = Date.now() - (this._camStartTime || 0)
       if (dx > 60 && dt < 500) this._closeCamera()
     }
+    stage.addEventListener('camera-cancel', () => this._closeCamera())
     stage.addEventListener('pointerdown', this._camSwipeDown)
     stage.addEventListener('pointerup', this._camSwipeUp)
   }
@@ -200,6 +212,11 @@ export class App {
     const lang = getLang()
     document.querySelector('.app-title').textContent = t('app.title')
     document.getElementById('langBtn').textContent = t('lang.toggle')
+    const themeBtn = document.getElementById('themeBtn')
+    if (themeBtn) {
+      themeBtn.setAttribute('aria-label', t('theme.toggle'))
+      themeBtn.innerHTML = themeIcon()
+    }
     const hint = document.getElementById('firstHint')
     if (hint) hint.textContent = t('first.hint')
     this.viewer.setLang(lang)
@@ -233,4 +250,12 @@ export class App {
   destroy() {
     clearInterval(this._timeInterval)
   }
+}
+
+/** Sun when the light theme is active, moon when the dark one is. */
+function themeIcon() {
+  const light = getTheme() === 'light'
+  return light
+    ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.4v2.2M12 19.4v2.2M2.4 12h2.2M19.4 12h2.2M5.2 5.2l1.6 1.6M17.2 17.2l1.6 1.6M18.8 5.2l-1.6 1.6M6.8 17.2l-1.6 1.6"/></svg>'
+    : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 14.6A8.6 8.6 0 1 1 9.4 3.5a6.9 6.9 0 0 0 11.1 11.1z"/></svg>'
 }

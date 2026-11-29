@@ -9,6 +9,7 @@
  *      inside a cross-origin iframe where downloads are silently blocked.
  */
 import piexif from 'piexifjs'
+import { brandForModel } from '../data/devices.js'
 import { showManualSave } from './manual-save.js'
 
 /** Guess make/model from the UA so the EXIF looks like it came from this phone. */
@@ -106,17 +107,30 @@ export function buildExif(gps, date, settings = {}) {
   }
 }
 
-/** "Samsung Galaxy S24 Ultra" → { make: 'Samsung', model: 'Galaxy S24 Ultra' } */
-function splitDevice(label) {
-  // Display labels use "Huawei Mate 70 Pro", the EXIF Make tag should read HUAWEI.
-  const MAKE_ALIASES = { Huawei: 'HUAWEI', Redmi: 'Xiaomi' }
-  const brands = ['Apple', 'Huawei', 'Xiaomi', 'Samsung', 'OPPO', 'vivo', 'Honor', 'Google', 'OnePlus']
-  for (const brand of brands) {
-    if (!label.startsWith(brand)) continue
-    const model = label.slice(brand.length).trim() || label
-    return { make: MAKE_ALIASES[brand] ?? brand, model }
+/**
+ * "Samsung Galaxy S25 Ultra" → { make: 'Samsung', model: 'Galaxy S25 Ultra' }
+ * "Pixel 8 Pro" → { make: 'Google', model: 'Pixel 8 Pro' }
+ *
+ * The brand is derived from the device table rather than guessed from the
+ * label prefix: Google models have no prefix at all, and Huawei is written
+ * "Huawei …" in the UI but must read HUAWEI in the Make tag.
+ */
+const MAKE_ALIASES = { Huawei: 'HUAWEI' }
+
+export function splitDevice(label) {
+  const brand = brandForModel(label)
+  const make = MAKE_ALIASES[brand] ?? brand
+  let model = label
+  for (const prefix of [brand, make]) {
+    const rest = label.startsWith(`${prefix} `) ? label.slice(prefix.length + 1) : null
+    // "Samsung Galaxy S25" → "Galaxy S25", but "OnePlus 13" must stay whole:
+    // a bare number is not a model name.
+    if (rest && rest.length > 3 && !/^\d+$/.test(rest)) {
+      model = rest
+      break
+    }
   }
-  return { make: 'Apple', model: label }
+  return { make, model }
 }
 
 /** Draw a URL into a canvas and re-encode as JPEG data URL. */

@@ -159,9 +159,9 @@ export class PhotoViewer {
     const device = this._exifDevice || this._guessDeviceShort()
     return `
       <div class="exif-badge" style="pointer-events: auto; cursor: pointer;">
-        <div class="exif-line"><span class="exif-icon">📍</span> <span class="exif-val-loc">${esc(formatLatLng(loc))}</span></div>
-        <div class="exif-line"><span class="exif-icon">📱</span> <span class="exif-val-dev">${esc(device)}</span></div>
-        <div class="exif-line"><span class="exif-icon">🕐</span> <span class="exif-val-time">${esc(time)}</span></div>
+        <div class="exif-line"><span class="exif-icon">📍</span><span class="exif-val-loc">${esc(formatLatLng(loc))}</span></div>
+        <div class="exif-line"><span class="exif-val-dev">${esc(device)}</span></div>
+        <div class="exif-line"><span class="exif-val-time">${esc(time)}</span></div>
       </div>
     `
   }
@@ -212,7 +212,7 @@ export class PhotoViewer {
 
   _openExifEditor() {
     this._exifEditorOpen = true
-    this.el.querySelector('.exif-editor')?.remove()
+    document.querySelector('.exif-editor')?.remove()
 
     const loc = this._exifLocation || this.scene.gps
     const device = this._exifDevice || this._guessDeviceShort()
@@ -257,7 +257,9 @@ export class PhotoViewer {
         <button class="exif-editor-done">${esc(t('exif.done'))}</button>
       </div>
     `
-    this.el.appendChild(sheet)
+    // Mounted on <body>: the photo card is a stacking context, and a sheet
+    // rendered inside it would slide under the quick bar and scene grid.
+    document.body.appendChild(sheet)
     requestAnimationFrame(() => {
       sheet.querySelector('.exif-editor-backdrop').classList.add('visible')
       sheet.querySelector('.exif-editor-sheet').classList.add('visible')
@@ -360,7 +362,7 @@ export class PhotoViewer {
 
   _closeExifEditor() {
     this._exifEditorOpen = false
-    const sheet = this.el.querySelector('.exif-editor')
+    const sheet = document.querySelector('.exif-editor')
     if (!sheet) return
     sheet.querySelector('.exif-editor-backdrop')?.classList.remove('visible')
     sheet.querySelector('.exif-editor-sheet')?.classList.remove('visible')

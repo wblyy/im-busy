@@ -21,6 +21,8 @@ Live: <https://wblyy.github.io/im-busy/>
   long-press overlay inside iframes where downloads are blocked.
 - **Bilingual** zh/en, auto-detected, persisted, switchable at runtime.
 - **Offline**: service worker caches the shell and scene photos on first use.
+- **Two themes**: warm near-black (default) and warm paper light, switchable in
+  the header and remembered per device; `?theme=light` overrides for one visit.
 
 ## Stack
 
@@ -51,12 +53,15 @@ src/
     scenes.js             all 24 scenes — the single source of truth
     categories.js         8 categories (emoji + bilingual label)
     devices.js            9 brands / 96 phone models for the EXIF editor
-  styles/main.css         everything, including the time-of-day themes
+  styles/main.css         the whole visual system (tokens, both themes, layout)
+  services/theme.js       dark/light preference, ?theme= override, first-paint script
   utils/html.js           esc() — required for every interpolated string
 public/
   scenes/{id}/{slot}.{webp,jpg}   scene photos (26 MB total)
   icons/, manifest.json, sw.js
-tests/                    Vitest: time, i18n, scenes, exif, photo, storage
+tests/                    Vitest: time, i18n, scenes, exif, photo, storage, theme, escaping
+docs/AUDIT.md             what was broken on the live build + optimisation plan
+docs/UI.md                the visual system and why it changed
 ```
 
 ### Adding a scene
@@ -85,7 +90,7 @@ retryable error — see `docs/AUDIT.md`, finding #1.
 npm install
 npm run dev        # http://localhost:5173/im-busy/  (base path matters)
 npm run build      # → dist/, ready for GitHub Pages
-npm test           # 28 unit tests
+npm test           # 37 unit tests
 npm run preview    # http://localhost:8080/im-busy/
 ```
 
@@ -111,3 +116,7 @@ throwaway worktree, commits and pushes. `main` is never edited by hand.
   reintroduce a second source of truth for the GPS point.
 - `PROBE_CACHE` in `photo-viewer.js` is per-session only. A build-time photo
   manifest would remove the four HEAD requests per scene (see `docs/AUDIT.md`).
+- The EXIF sheet is mounted on `<body>`, not inside the photo card: the card is a
+  stacking context and would clip the sheet behind the quick bar.
+- Colours, radii, shadows and easing come from tokens in `main.css`. A new
+  component must look right in both themes and all four time-of-day tints.

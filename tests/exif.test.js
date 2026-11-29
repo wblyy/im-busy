@@ -9,6 +9,7 @@ import {
   formatFileTimestamp,
   formatGpsDate,
   guessDevice,
+  splitDevice,
 } from '../src/services/exif.js'
 
 describe('EXIF building', () => {
@@ -55,6 +56,15 @@ describe('EXIF building', () => {
     const exif = buildExif({ lat: 0, lng: 0 }, new Date(), { device: 'Huawei Mate 70 Pro' })
     expect(exif['0th'][piexif.ImageIFD.Make]).toBe('HUAWEI')
     expect(exif['0th'][piexif.ImageIFD.Model]).toBe('Mate 70 Pro')
+  })
+
+  it('maps every brand in the picker to a sensible Make', () => {
+    expect(splitDevice('Pixel 8 Pro')).toEqual({ make: 'Google', model: 'Pixel 8 Pro' })
+    expect(splitDevice('Galaxy S24 Ultra')).toEqual({ make: 'Apple', model: 'Galaxy S24 Ultra' })
+    expect(splitDevice('iPhone 15 Pro')).toEqual({ make: 'Apple', model: 'iPhone 15 Pro' })
+    expect(splitDevice('Huawei Mate 70 Pro')).toEqual({ make: 'HUAWEI', model: 'Mate 70 Pro' })
+    expect(splitDevice('Redmi K70 Pro')).toEqual({ make: 'Xiaomi', model: 'Redmi K70 Pro' })
+    expect(splitDevice('OnePlus 13')).toEqual({ make: 'OnePlus', model: 'OnePlus 13' })
   })
 
   it('guesses a plausible device from the UA', () => {
